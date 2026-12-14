@@ -98,7 +98,7 @@ export function openDatabase(): Promise<IDBDatabase> {
     request.onblocked = () => {
       reject(
         new DatabaseError(
-          'Database sedang digunakan tab lain. Tutup tab bookqu lainnya lalu muat ulang.'
+          'Database sedang digunakan tab lain. Tutup tab Follion lainnya lalu muat ulang.'
         )
       );
     };

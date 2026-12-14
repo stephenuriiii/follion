@@ -1,7 +1,7 @@
 {
-  "name": "bookqu",
-  "short_name": "bookqu",
-  "description": "Catatan bacaan pribadi yang ringan dan berjalan offline.",
+  "name": "Follion",
+  "short_name": "Follion",
+  "description": "Follion - Catatan bacaan pribadi yang ringan dan berjalan offline.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

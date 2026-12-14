@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 function injectSwPrecachePlugin(): Plugin {
   return {
-    name: 'bookqu-sw-precache',
+    name: 'follion-sw-precache',
     apply: 'build',
     async closeBundle() {
       const distDir = path.resolve(process.cwd(), 'dist');

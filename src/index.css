@@ -379,10 +379,10 @@ input.field-input {
 .skeleton-pulse {
   background-color: var(--beige);
   border-radius: var(--radius-md);
-  animation: bookqu-pulse 1.5s ease-in-out infinite;
+  animation: follion-pulse 1.5s ease-in-out infinite;
 }
 
-@keyframes bookqu-pulse {
+@keyframes follion-pulse {
   0%, 100% {
     opacity: 0.55;
   }

@@ -86,7 +86,7 @@ export function App() {
       if (err instanceof DatabaseError) {
         setDbError(err.userMessage);
       } else {
-        setDbError('Gagal membuka penyimpanan lokal bookqu.');
+        setDbError('Gagal membuka penyimpanan lokal Follion.');
       }
     } finally {
       setLoading(false);

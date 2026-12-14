@@ -35,7 +35,7 @@ export function BottomNav({ currentRoute }: BottomNavProps) {
     >
       <div className="hidden md:flex items-center px-2 pb-5 mb-4 border-b border-[var(--beige)]">
         <span className="font-serif text-xl font-bold tracking-tight text-[var(--ink)]">
-          bookqu
+          Follion
         </span>
       </div>
 

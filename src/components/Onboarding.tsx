@@ -114,10 +114,10 @@ export function Onboarding({ onComplete }: OnboardingProps) {
       <div ref={containerRef} className="w-full max-w-[440px] mx-auto">
         <header>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ink)] m-0">
-            Selamat datang di bookqu
+            Selamat datang di Follion
           </h1>
           <p className="text-sm text-[var(--ink-70)] m-0 mt-2 leading-relaxed">
-            Catatan buku pribadi yang tersimpan langsung di perangkat ini.
+            Catatan bacaan pribadi yang tersimpan langsung di perangkat ini.
           </p>
         </header>
 
@@ -222,7 +222,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
             disabled={submitting}
             className="btn-primary w-full min-h-[52px] mt-10"
           >
-            {submitting ? 'Menyimpan...' : 'Masuk ke bookqu'}
+            {submitting ? 'Menyimpan...' : 'Masuk ke Follion'}
           </button>
 
           <p className="text-xs text-[var(--ink-70)] m-0 mt-4 text-center leading-relaxed">

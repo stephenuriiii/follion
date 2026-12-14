@@ -250,3 +250,23 @@ bookqu/
 3. Di Vercel pilih Add New Project, impor repositori itu, framework preset Vite, build command `npm run build`, output directory `dist`, lalu Deploy.
 4. Setelah live, buka lewat HTTPS di smartphone dan uji instalasi PWA (Android lewat tombol Install, iOS lewat Bagikan lalu Tambah ke Layar Utama).
 5. Untuk pembaruan berikutnya: `git add`, `git commit`, `git push`, dan Vercel akan men-deploy otomatis.
+
+## Revisi 4 - Follion
+
+Sedang dikerjakan: F2 Ikon aplikasi
+
+- [x] F1 Ganti nama ke Follion
+  - Mengganti nama aplikasi menjadi Follion di `index.html`, `manifest.json`, `package.json`, `package-lock.json`, `sw.js` (`follion-v1`), `Onboarding.tsx`, `BottomNav.tsx`, `ProfileScreen.tsx` (ekspor `follion-backup-*.json` dan `follion-data-*.xlsx`, sambil tetap menerima cadangan lama `bookqu`), dan `indexedDB.ts` tanpa mengubah `bookqu-db` maupun store.
+- [ ] F2 Ikon aplikasi
+- [ ] F3 Token ukuran ringkas
+- [ ] F4 Bottom tab bar
+- [ ] F5a Ringkas: Dashboard
+- [ ] F5b Ringkas: Buku
+- [ ] F5c Ringkas: Detail Buku
+- [ ] F5d Ringkas: Jurnal
+- [ ] F5e Ringkas: Statistik
+- [ ] F5f Ringkas: Profil dan Onboarding
+- [ ] F5g Ringkas: semua modal, dialog, banner
+- [ ] F6 Audit keterbacaan teks
+- [ ] F7 README.md
+- [ ] F8 Verifikasi akhir

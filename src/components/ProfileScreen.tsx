@@ -161,6 +161,9 @@ function validateAndParseBackup(raw: unknown): BackupImportPayload {
     throw new Error('Format berkas cadangan tidak valid.');
   }
   const obj = raw as Record<string, unknown>;
+  if (obj.app !== undefined && obj.app !== 'follion' && obj.app !== 'bookqu') {
+    throw new Error('Berkas cadangan bukan berasal dari Follion.');
+  }
   if (!Array.isArray(obj.books)) {
     throw new Error('Berkas cadangan tidak memiliki daftar buku yang valid.');
   }
@@ -545,7 +548,7 @@ export function ProfileScreen({
       }
 
       const payload = {
-        app: 'bookqu',
+        app: 'follion',
         version: APP_VERSION,
         exportedAt: new Date().toISOString(),
         profile,
@@ -560,7 +563,7 @@ export function ProfileScreen({
       const blob = new Blob([JSON.stringify(payload, null, 2)], {
         type: 'application/json',
       });
-      downloadBlob(blob, `bookqu-backup-${today()}.json`);
+      downloadBlob(blob, `follion-backup-${today()}.json`);
       setStatusMsg('Cadangan JSON berhasil diunduh.');
     } catch (err) {
       setErrorMsg(
@@ -710,7 +713,7 @@ export function ProfileScreen({
       const blob = new Blob([out], {
         type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       });
-      downloadBlob(blob, `bookqu-data-${today()}.xlsx`);
+      downloadBlob(blob, `follion-data-${today()}.xlsx`);
       setStatusMsg('Berkas Excel berhasil dibuat.');
     } catch (err) {
       setErrorMsg(
@@ -932,14 +935,14 @@ export function ProfileScreen({
           {hasInstallPrompt ? (
             <div className="space-y-3">
               <p className="text-sm text-[var(--ink-70)] m-0">
-                Pasang bookqu di perangkat agar terbuka langsung dari layar utama dan tetap berjalan offline.
+                Pasang Follion di perangkat agar terbuka langsung dari layar utama dan tetap berjalan offline.
               </p>
               <button
                 type="button"
                 onClick={() => void handleInstallApp()}
                 className="btn-primary"
               >
-                Pasang bookqu
+                Pasang Follion
               </button>
             </div>
           ) : isIos ? (
@@ -977,7 +980,7 @@ export function ProfileScreen({
       </div>
 
       <footer className="text-xs text-[var(--ink-70)] pt-1 tabular-nums">
-        bookqu versi {APP_VERSION}
+        Follion versi {APP_VERSION}
       </footer>
 
       <Modal

@@ -433,7 +433,7 @@ const COVER_VARIANTS: readonly CoverPlaceholderColors[] = [
 
 /** Memilih pasangan warna solid dari palet secara deterministik berdasarkan hash judul. */
 export function getCoverPlaceholderColors(title: string): CoverPlaceholderColors {
-  const text = (title || 'bookqu').trim().toLowerCase();
+  const text = (title || 'follion').trim().toLowerCase();
   let hash = 0;
   for (let i = 0; i < text.length; i += 1) {
     hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
