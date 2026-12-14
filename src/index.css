@@ -53,8 +53,7 @@
   --space-form-actions: 20px;
   --card-pad: 12px;
 
-  --nav-height: 64px;
-  --rail-width: 224px;
+  --nav-bottom-pad: calc(80px + env(safe-area-inset-bottom, 0px));
   --content-max: 720px;
   --touch-min: 44px;
   --page-x: 14px;
@@ -514,7 +513,7 @@
     }
   }
 
-  /* Tata letak responsif sementara sampai F4 memindahkan navigasi ke bottom tab bar tunggal */
+  /* Tata letak tunggal: bottom tab bar melayang di semua lebar layar */
   .app-shell {
     min-height: 100dvh;
     display: flex;
@@ -527,25 +526,18 @@
     width: 100%;
     max-width: var(--content-max);
     margin: 0 auto;
-    padding: 16px var(--page-x) calc(var(--nav-height) + 24px + env(safe-area-inset-bottom, 0px));
+    padding: 16px var(--page-x) var(--nav-bottom-pad);
   }
 
   @media (min-width: 768px) {
-    .app-shell {
-      flex-direction: row;
-      padding-left: var(--rail-width);
-    }
-
     .app-main {
-      margin: 0 auto;
-      padding: 20px var(--page-x) 40px;
-      max-width: var(--content-max);
+      padding: 20px var(--page-x) var(--nav-bottom-pad);
     }
   }
 
   @media (min-width: 1280px) {
     .app-main {
-      padding: 24px var(--page-x) 48px;
+      padding: 24px var(--page-x) var(--nav-bottom-pad);
     }
   }
 }
