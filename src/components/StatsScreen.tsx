@@ -73,12 +73,12 @@ export function StatsScreen() {
   );
 
   return (
-    <section ref={containerRef} className="space-y-8 lg:space-y-10">
+    <section ref={containerRef} className="page-stack">
       <header>
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ink)] m-0">
+        <h1 className="page-title">
           Statistik
         </h1>
-        <p className="text-sm text-[var(--ink-70)] m-0 mt-1">
+        <p className="text-xs text-[var(--ink-70)] m-0 mt-0.5">
           Ringkasan aktivitas membaca berdasarkan catatan lokalmu.
         </p>
       </header>
@@ -95,121 +95,138 @@ export function StatsScreen() {
         </p>
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-5">
-            <div className="surface-card p-5 space-y-2">
-              <span className="text-xs font-semibold text-[var(--ink-70)]">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="surface-card space-y-1.5">
+              <span className="block text-xs font-semibold text-[var(--ink-70)]">
                 Selesai tahun {summary.goalSummary.year}
               </span>
-              <div className="text-2xl font-bold text-[var(--terracotta)] tabular-nums">
-                {summary.goalSummary.target !== null
-                  ? `${summary.goalSummary.finishedThisYear} / ${summary.goalSummary.target} buku`
-                  : `${summary.goalSummary.finishedThisYear} buku`}
+              <div className="flex items-baseline gap-1.5 flex-wrap">
+                <span className="stat-number text-[var(--terracotta)]">
+                  {summary.goalSummary.finishedThisYear}
+                </span>
+                <span className="text-xs font-semibold text-[var(--ink-70)] tabular-nums">
+                  {summary.goalSummary.target !== null
+                    ? `dari ${summary.goalSummary.target} buku`
+                    : 'buku'}
+                </span>
               </div>
               {summary.goalSummary.percent !== null ? (
-                <div className="space-y-1.5">
-                  <div className="w-full h-2 rounded-[var(--radius-full)] bg-[var(--beige)] overflow-hidden">
+                <div className="space-y-1">
+                  <div className="w-full h-1.5 rounded-[var(--radius-full)] bg-[var(--beige)] overflow-hidden">
                     <div
                       className="h-full bg-[var(--ink)]"
                       style={{ width: `${summary.goalSummary.percent}%` }}
                     />
                   </div>
                   <span className="block text-xs font-semibold text-[var(--ink-70)] tabular-nums">
-                    {summary.goalSummary.percent}% dari target tahunan ({summary.goalSummary.statusLabel})
+                    {summary.goalSummary.percent}% ({summary.goalSummary.statusLabel})
                   </span>
                 </div>
               ) : (
                 <button
                   type="button"
                   onClick={() => navigate('/profile')}
-                  className="min-h-[44px] inline-flex items-center text-xs font-semibold text-[var(--ink)] underline bg-transparent border-0 p-0 cursor-pointer"
+                  className="touch-expand inline-flex items-center text-xs font-semibold text-[var(--ink)] underline bg-transparent border-0 p-0 cursor-pointer"
                 >
                   Atur target tahunan di Profil
                 </button>
               )}
             </div>
 
-            <div className="surface-card p-5 space-y-2">
-              <span className="text-xs font-semibold text-[var(--ink-70)]">
+            <div className="surface-card space-y-1.5">
+              <span className="block text-xs font-semibold text-[var(--ink-70)]">
                 Halaman 30 hari terakhir
               </span>
-              <div className="text-2xl font-bold text-[var(--ink)] tabular-nums">
-                {summary.pagesLast30.toLocaleString('id-ID')} hal.
+              <div className="flex items-baseline gap-1.5 flex-wrap">
+                <span className="stat-number text-[var(--ink)]">
+                  {summary.pagesLast30.toLocaleString('id-ID')}
+                </span>
+                <span className="text-xs font-semibold text-[var(--ink-70)]">
+                  hal.
+                </span>
               </div>
               <p className="text-xs text-[var(--ink-70)] m-0 tabular-nums">
-                Rata-rata {(summary.pagesLast30 / 30).toFixed(1)} halaman per hari
+                Rata-rata {(summary.pagesLast30 / 30).toFixed(1)} hal./hari
               </p>
             </div>
 
-            <div className="surface-card p-5 space-y-2">
-              <span className="text-xs font-semibold text-[var(--ink-70)]">
+            <div className="surface-card space-y-1.5">
+              <span className="block text-xs font-semibold text-[var(--ink-70)]">
                 Streak membaca
               </span>
-              <div className="text-2xl font-bold text-[var(--terracotta)] tabular-nums">
-                {summary.streak.currentStreak} hari
+              <div className="flex items-baseline gap-1.5 flex-wrap">
+                <span className="stat-number text-[var(--terracotta)]">
+                  {summary.streak.currentStreak}
+                </span>
+                <span className="text-xs font-semibold text-[var(--ink-70)]">
+                  hari
+                </span>
               </div>
               <p className="text-xs text-[var(--ink-70)] m-0 tabular-nums">
-                Rekor terpanjang: {summary.streak.longestStreak} hari ({summary.streak.totalActiveDays} hari aktif)
+                Rekor: {summary.streak.longestStreak} hari ({summary.streak.totalActiveDays} aktif)
               </p>
             </div>
           </div>
 
-          <div className="surface-card p-5 sm:p-6 space-y-4">
-            <h2 className="font-serif text-base font-bold text-[var(--ink)] m-0">
+          <section aria-labelledby="status-counts-heading">
+            <h2 id="status-counts-heading" className="section-title mb-2">
               Jumlah Buku per Status
             </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {STATUS_ITEMS.map(({ status, cardClass }) => (
                 <div
                   key={status}
-                  className={`p-4 rounded-[var(--radius-md)] border space-y-1 ${cardClass}`}
+                  className={`p-3 rounded-[var(--radius-md)] border space-y-1 ${cardClass}`}
                 >
                   <span className="block text-xs font-semibold">
                     {STATUS_LABELS[status]}
                   </span>
-                  <span className="block text-2xl font-bold tabular-nums">
+                  <span className="block stat-number">
                     {summary.statusCounts[status]}
                   </span>
                 </div>
               ))}
             </div>
-          </div>
+          </section>
 
-          <div className="surface-card p-5 sm:p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-serif text-base font-bold text-[var(--ink)] m-0">
-                Halaman Dibaca per Minggu (12 Minggu Terakhir)
+          <section aria-labelledby="weekly-12-heading">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+              <h2 id="weekly-12-heading" className="section-title">
+                Halaman per Minggu (12 Minggu Terakhir)
               </h2>
               <span className="text-xs text-[var(--ink-70)]">
-                Label angka ditampilkan di setiap batang
+                Angka per batang
               </span>
             </div>
 
-            <div className="overflow-x-auto">
+            <div className="surface-card overflow-x-auto no-scrollbar">
               <svg
                 role="img"
                 aria-label="Grafik batang halaman dibaca selama 12 minggu terakhir"
-                viewBox="0 0 600 220"
-                className="w-full min-w-[480px] h-auto block"
+                width={624}
+                height={140}
+                viewBox="0 0 624 140"
+                className="w-[624px] h-[140px] block mx-auto"
               >
                 <line
-                  x1="16"
-                  y1="180"
-                  x2="584"
-                  y2="180"
+                  x1="12"
+                  y1="116"
+                  x2="612"
+                  y2="116"
                   stroke="var(--ink-50)"
                   strokeWidth="1"
                 />
 
                 {summary.weeklyBars.map((bar, idx) => {
-                  const slotWidth = 568 / 12;
-                  const barWidth = 30;
-                  const x = 16 + idx * slotWidth + (slotWidth - barWidth) / 2;
-                  const maxH = 136;
+                  const slotWidth = 600 / 12;
+                  const barWidth = 28;
+                  const x = 12 + idx * slotWidth + (slotWidth - barWidth) / 2;
+                  const maxH = 96;
                   const h =
                     bar.pages > 0
                       ? Math.max(6, Math.round((bar.pages / summary.maxWeeklyPages) * maxH))
                       : 2;
-                  const y = 180 - h;
+                  const y = 116 - h;
                   const fill =
                     idx === summary.weeklyBars.length - 1
                       ? 'var(--ink)'
@@ -227,12 +244,12 @@ export function StatsScreen() {
                         y={y}
                         width={barWidth}
                         height={h}
-                        rx="4"
+                        rx="3"
                         fill={fill}
                       />
                       <text
                         x={x + barWidth / 2}
-                        y={y - 6}
+                        y={y - 5}
                         textAnchor="middle"
                         fill="var(--ink)"
                         fontSize="11"
@@ -242,10 +259,10 @@ export function StatsScreen() {
                       </text>
                       <text
                         x={x + barWidth / 2}
-                        y="200"
+                        y="132"
                         textAnchor="middle"
                         fill="var(--ink-70)"
-                        fontSize="10"
+                        fontSize="11"
                       >
                         {bar.label}
                       </text>
@@ -254,7 +271,7 @@ export function StatsScreen() {
                 })}
               </svg>
             </div>
-          </div>
+          </section>
         </>
       )}
     </section>
