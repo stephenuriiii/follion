@@ -1,11 +1,12 @@
-# PROGRESS - bookqu
+# PROGRESS - Follion
 
 ## 1. Konteks Proyek dan Tujuan
 
-- Proyek ini memodernisasi proyek lama satu file HTML ("Book Tracker" / Catatan Buku) menjadi Progressive Web App (PWA) multi-file bernama **bookqu** (offline-first, satu pengguna, IndexedDB).
+- Proyek ini memodernisasi proyek lama satu file HTML ("Book Tracker" / Catatan Buku) menjadi Progressive Web App (PWA) multi-file (offline-first, satu pengguna, IndexedDB) bernama **Follion** (nama awal: **bookqu**).
 - **Prompt 1** (selesai): fondasi proyek (audit proyek lama, setup Vite + React 19 + TypeScript strict + Tailwind CSS v4, design system, wrapper IndexedDB, logika inti murni, ikon dan PWA shell, splash GSAP, onboarding satu pengguna, persiapan repositori GitHub, dan `PROGRESS.md`).
 - **Prompt 2** (selesai): seluruh layar fitur penuh (`LibraryScreen`, `BookFormModal`, `BookDetailScreen`, `ProgressLogModal`, `NoteFormModal`, `JournalScreen`, `StatsScreen`, `ProfileScreen`), ekspor/impor JSON & Excel, penyelesaian, QA logika, dan kesiapan rilis GitHub + Vercel.
 - **Prompt 3 / Revisi UI** (selesai, versi `1.1.0`): palet baru total (`ink`, `terracotta`, `beige`, `cream`), skala jarak 4 px dan komponen form bersama (`Field`, `SearchInput`, `SelectField`, `DateField`) dengan kontrak CSS Chevron Down, onboarding dengan contoh nama "Diana", foto profil pengguna (`Avatar`, `AvatarPicker`, `compressAvatar`), Dashboard baru sebagai layar utama (`#/`), serta sinkronisasi PWA & precache otomatis.
+- **Revisi 4 - Follion** (selesai, versi `1.2.0`): penggantian identitas aplikasi menjadi Follion (sambil menjaga database `bookqu-db` dan kompatibilitas impor cadangan lama), pembaruan ikon tanpa pembungkus, token ukuran ringkas dengan floating bottom tab bar tunggal di semua lebar layar, perapihan seluruh layar dan modal, audit kontras berbasis Chrome headless CDP, serta pembaruan `README.md`.
 
 ## 2. Alur Rilis
 
@@ -54,6 +55,11 @@
    - Dev: `vite`, `@vitejs/plugin-react`, `typescript` (~5.8), `tailwindcss`, `@tailwindcss/vite`, `@types/react`, `@types/react-dom`, `sharp` (hanya untuk skrip manual `scripts/make-icons.mjs`, bukan bagian dari `npm run build`).
 7. **Migrasi Data Lama**:
    - Menyediakan `migrateLegacyLocalStorageOnce()` di `src/db/indexedDB.ts` yang berjalan satu kali apabila origin sama masih memiliki `bookTrackerProfiles_v1` atau `bookTrackerData_v1` di `localStorage` dan store `books` di IndexedDB masih kosong.
+8. **Revisi 4 - Follion (`src/index.css`, `BottomNav.tsx`, `scripts/make-icons.mjs`, `Modal.tsx`)**:
+   - Identitas aplikasi diubah ke **Follion** (`package.json`, `manifest.json`, `index.html`, `sw.js` `CACHE_NAME = 'follion-v1'`), sedangkan `DB_NAME = 'bookqu-db'`, store, kunci `settings`/`localStorage` lama, serta dukungan impor JSON `bookqu` tetap dipertahankan.
+   - Ikon PWA transparan hanya di-resize tanpa pembungkus, sedangkan `apple-touch-icon.png` dan `icon-maskable-512.png` diisi penuh 100% berlatar sudut solid gelap `rgb(93, 91, 93)` dari sampel tepi `assets/icon.png`.
+   - Tata letak memakai lebar konten maksimum `720px` di tengah dengan satu floating bottom tab bar (`min(calc(100% - 32px), 360px)`, tinggi `52px`) di semua lebar layar; tombol/chip ringkas mempertahankan area sentuh `44px` via `::after`.
+   - Keterbacaan teks dikunci dengan `color-scheme: light` (`:root` dan meta `color-scheme`), aturan `:disabled`/`:-webkit-autofill`/`::placeholder` (`--ink-70`), serta root `1rem = 16px` (`body` tetap `14px`) agar seluruh utilitas Tailwind sesuai skala target.
 
 ## 5. Hasil Audit Proyek Lama
 
@@ -232,6 +238,13 @@ bookqu/
   - Menyinkronkan PWA (`manifest.json`, `index.html`, `scripts/make-icons.mjs` dengan `#FAF6F2`, `public/sw.js` cache `bookqu-v2` + `injectSwPrecachePlugin` di `vite.config.ts`, versi `1.1.0`).
   - Menjalankan verifikasi menyeluruh: `npx tsc --noEmit` & `npm run build` (main JS `115.74 kB` gzip, `DashboardScreen` `5.94 kB` gzip, CSS `7.33 kB` gzip, `xlsx` terpisah `143.08 kB` gzip), skrip QA logika murni Node, serta dua rangkaian uji browser headless Chrome CDP (lebar `360`, `390`, `768`, `1280 px`, pengukuran posisi Chevron, onboarding, seluruh kondisi dashboard, catat progres dari dashboard, `prefers-reduced-motion`, upload PNG transparan & EXIF portrait & penolakan >10 MB, ekspor/impor/reset avatar, tombol kembali dari detail buku, dan uji offline service worker di seluruh rute).
 
+- **2026-12-14 (Revisi 4 - Follion, v1.2.0)**:
+  - Mengganti identitas aplikasi ke Follion (`index.html`, `manifest.json`, `package.json`, `sw.js` `follion-v1`, UI, ekspor JSON/Excel) tanpa mengubah `bookqu-db` maupun kompatibilitas cadangan `bookqu`.
+  - Memperbarui `scripts/make-icons.mjs` (resize transparan murni dan latar sudut solid gelap `rgb(93, 91, 93)` untuk ikon maskable/Apple) serta menampilkan ikon apa adanya di splash dan onboarding.
+  - Menyusun ulang token ukuran ringkas di `src/index.css` dan `FormFields.tsx`, mengganti navigasi menjadi floating bottom tab bar tunggal di semua lebar layar (`BottomNav.tsx`), serta meringkas seluruh layar (`DashboardScreen`, `LibraryScreen`, `BookDetailScreen`, `JournalScreen`, `StatsScreen`, `ProfileScreen`, `Onboarding`) dan seluruh modal/dialog/banner (`Modal.tsx` sticky actions, `max-w-[420px]`, padding `16px`).
+  - Menambahkan `<meta name="color-scheme" content="light" />`, aturan `:disabled`, `:-webkit-autofill`, dan `::placeholder` (`--ink-70`), lalu memverifikasi kontras (0 pelanggaran di 23 titik uji rute & modal via canvas CDP) dan tata letak (0 issue pada 360, 390, 768, 1280 px di 6 rute, serta mode offline Service Worker).
+  - Menulis ulang `README.md`, menaikkan versi ke `1.2.0`, dan memastikan hasil build produksi lolos bersih (`main` JS `115.45 kB` gzip, CSS `7.64 kB` gzip).
+
 ## 10. Masalah yang Diketahui / Catatan Pengujian
 
 - Seluruh uji logika inti, pengukuran tata letak 4 lebar, skenario antarmuka, dan simulasi jaringan offline Service Worker telah lulus lewat skrip otomatis Node dan Chrome headless (CDP) terhadap `vite preview`.
@@ -253,7 +266,7 @@ bookqu/
 
 ## Revisi 4 - Follion
 
-Sedang dikerjakan: F8 Verifikasi akhir
+Sedang dikerjakan: Selesai
 
 - [x] F1 Ganti nama ke Follion
   - Mengganti nama aplikasi menjadi Follion di `index.html`, `manifest.json`, `package.json`, `package-lock.json`, `sw.js` (`follion-v1`), `Onboarding.tsx`, `BottomNav.tsx`, `ProfileScreen.tsx` (ekspor `follion-backup-*.json` dan `follion-data-*.xlsx`, sambil tetap menerima cadangan lama `bookqu`), dan `indexedDB.ts` tanpa mengubah `bookqu-db` maupun store.
@@ -281,4 +294,5 @@ Sedang dikerjakan: F8 Verifikasi akhir
   - Menambahkan `<meta name="color-scheme" content="light" />` di `index.html`, aturan `:disabled`, `:-webkit-autofill`, dan `::placeholder` (`--ink-70`) di `src/index.css`, serta memverifikasi seluruh rute, modal, dan dialog pada lebar 360px dan 1280px via Chrome headless (CDP) dengan konversi warna canvas (0 pelanggaran kontras).
 - [x] F7 README.md
   - Menulis ulang `README.md` menjadi ~68 baris berisi penjelasan Follion, fitur utama sesuai kode, teknologi, cara menjalankan (`Node >=20`), data dan privasi, cara pasang Android/iOS, deploy Vercel, serta struktur folder tanpa emoji maupun kalimat promosi.
-- [ ] F8 Verifikasi akhir
+- [x] F8 Verifikasi akhir
+  - Lolos `npx tsc --noEmit` dan `npm run build` pada versi `1.2.0`, uji 4 lebar layar (`360`, `390`, `768`, `1280 px`) x 6 rute (0 scroll horizontal dan 0 tab bar menutupi konten), alur tambah buku/progres/catatan/ekspor-impor JSON, mode offline Service Worker di seluruh rute, pemindaian bebas emoji/em-dash/en-dash/gradien/sisa nama lama, serta pembaruan `PROGRESS.md`.

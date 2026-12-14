@@ -59,7 +59,7 @@ interface ProfileScreenProps {
   onResetAll: () => void;
 }
 
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 const RESET_CONFIRM_WORD = 'HAPUS';
 
 const PURPOSE_OPTIONS: ReadonlyArray<{ value: UserPurpose; label: string }> = [
