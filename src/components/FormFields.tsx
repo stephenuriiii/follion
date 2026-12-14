@@ -24,21 +24,21 @@ export function Field({
     <div className={className}>
       <label
         htmlFor={id}
-        className="block text-sm font-semibold text-[var(--ink)] mb-2"
+        className="block text-xs font-semibold text-[var(--ink)] mb-1"
       >
         {label}
         {required ? ' *' : ''}
       </label>
       {children}
       {hint ? (
-        <p className="text-xs text-[var(--ink-70)] mt-1.5 m-0 leading-relaxed">
+        <p className="text-xs text-[var(--ink-70)] mt-1 m-0 leading-relaxed">
           {hint}
         </p>
       ) : null}
       {error ? (
         <p
           role="alert"
-          className="text-xs font-semibold text-[var(--ink)] mt-1.5 m-0"
+          className="text-xs font-semibold text-[var(--ink)] mt-1 m-0"
         >
           {error}
         </p>
@@ -70,10 +70,10 @@ export function SearchInput({
   return (
     <div className={`relative ${className}`}>
       <Search
-        size={18}
+        size={16}
         strokeWidth={2}
         aria-hidden="true"
-        className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--ink-70)] pointer-events-none"
+        className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-70)] pointer-events-none"
       />
       <label htmlFor={id} className="sr-only">
         {label}
@@ -94,9 +94,9 @@ export function SearchInput({
             onClear?.();
           }}
           aria-label="Hapus pencarian"
-          className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 inline-flex items-center justify-center rounded-[var(--radius-sm)] bg-transparent border-0 text-[var(--ink-70)] hover:text-[var(--ink)] cursor-pointer"
+          className="touch-expand absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 inline-flex items-center justify-center rounded-[var(--radius-sm)] bg-transparent border-0 text-[var(--ink-70)] hover:text-[var(--ink)] cursor-pointer"
         >
-          <X size={18} strokeWidth={2} aria-hidden="true" />
+          <X size={16} strokeWidth={2} aria-hidden="true" />
         </button>
       ) : null}
     </div>
@@ -134,7 +134,7 @@ export function SelectField({
         {children}
       </select>
       <ChevronDown
-        size={18}
+        size={16}
         strokeWidth={2}
         aria-hidden="true"
         className="field-chevron"
@@ -184,7 +184,7 @@ export function DateField({
         }}
       />
       <ChevronDown
-        size={18}
+        size={16}
         strokeWidth={2}
         aria-hidden="true"
         className="field-chevron"

@@ -253,13 +253,14 @@ bookqu/
 
 ## Revisi 4 - Follion
 
-Sedang dikerjakan: F3 Token ukuran ringkas
+Sedang dikerjakan: F4 Bottom tab bar
 
 - [x] F1 Ganti nama ke Follion
   - Mengganti nama aplikasi menjadi Follion di `index.html`, `manifest.json`, `package.json`, `package-lock.json`, `sw.js` (`follion-v1`), `Onboarding.tsx`, `BottomNav.tsx`, `ProfileScreen.tsx` (ekspor `follion-backup-*.json` dan `follion-data-*.xlsx`, sambil tetap menerima cadangan lama `bookqu`), dan `indexedDB.ts` tanpa mengubah `bookqu-db` maupun store.
 - [x] F2 Ikon aplikasi
   - Memeriksa alpha `assets/icon.png` (bersih tanpa tepi terang; batas piksel buram rata-rata `rgb(93, 91, 93)`), memperbarui `scripts/make-icons.mjs` agar ikon transparan hanya di-resize dan `apple-touch-icon.png` serta `icon-maskable-512.png` penuh 100% berlatar sudut solid gelap `rgb(93, 91, 93)`, serta menghapus `border-radius` di splash `index.html`.
-- [ ] F3 Token ukuran ringkas
+- [x] F3 Token ukuran ringkas
+  - Menata ulang token dan kelas terpusat di `src/index.css` (`@layer base` / `@layer components`, `--content-max: 720px`, padding halaman `14/20/24px`, kontrol `40px`/`44px` sentuh, font kontrol `14px`/`16px` sentuh, tombol `40px`/`34px`, chip `30px` dengan area sentuh `44px` via `::after`, kotak `12px`/`10px`, `.page-title` `22px`, `.section-title` `16px`, `.stat-number` `24px`, dan `color-scheme: light`) serta menyelaraskan `FormFields.tsx` (chevron `16px` di `right: 12px`, `padding` `12px`/`36px`, jarak label `4px`).
 - [ ] F4 Bottom tab bar
 - [ ] F5a Ringkas: Dashboard
 - [ ] F5b Ringkas: Buku
