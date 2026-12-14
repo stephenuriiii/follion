@@ -172,6 +172,54 @@ export async function putBook(book: Book): Promise<void> {
   await txDone(tx, 'menyimpan buku');
 }
 
+export type CoverWriteAction =
+  | { type: 'keep' }
+  | { type: 'put'; blob: Blob }
+  | { type: 'delete' };
+
+/**
+ * Menyimpan buku, perubahan sampul, dan (opsional) pembaruan log progres
+ * dalam satu transaksi atomik readwrite.
+ */
+export async function saveBookWithCoverAtomic(
+  book: Book,
+  coverAction: CoverWriteAction,
+  updatedLogs?: readonly ProgressLog[]
+): Promise<void> {
+  const db = await openDatabase();
+  const storeNames: string[] = [STORES.books];
+  if (coverAction.type !== 'keep') storeNames.push(STORES.covers);
+  if (updatedLogs !== undefined) storeNames.push(STORES.progressLogs);
+
+  const tx = db.transaction(storeNames, 'readwrite');
+  tx.objectStore(STORES.books).put(book);
+
+  if (coverAction.type === 'put') {
+    tx.objectStore(STORES.covers).put({
+      bookId: book.id,
+      blob: coverAction.blob,
+    } satisfies BookCover);
+  } else if (coverAction.type === 'delete') {
+    tx.objectStore(STORES.covers).delete(book.id);
+  }
+
+  if (updatedLogs !== undefined) {
+    const logStore = tx.objectStore(STORES.progressLogs);
+    const existingKeys = await reqToPromise<IDBValidKey[]>(
+      logStore.index('bookId').getAllKeys(book.id),
+      'memperbarui log progres buku'
+    );
+    for (const key of existingKeys) {
+      logStore.delete(key);
+    }
+    for (const log of updatedLogs) {
+      logStore.put(log);
+    }
+  }
+
+  await txDone(tx, 'menyimpan data buku');
+}
+
 /**
  * Menghapus buku beserta sampul, seluruh log progres, dan catatannya secara atomik
  * dalam satu transaksi readwrite.
@@ -374,6 +422,96 @@ export async function getYearlyGoal(): Promise<YearlyGoal | undefined> {
 
 export async function saveYearlyGoal(goal: YearlyGoal): Promise<void> {
   return setSetting('yearlyGoal', goal);
+}
+
+export async function getAllCovers(): Promise<BookCover[]> {
+  const db = await openDatabase();
+  const tx = db.transaction(STORES.covers, 'readonly');
+  return reqToPromise<BookCover[]>(
+    tx.objectStore(STORES.covers).getAll(),
+    'membaca seluruh sampul buku'
+  );
+}
+
+export interface BackupImportPayload {
+  books: Book[];
+  covers: BookCover[];
+  progressLogs: ProgressLog[];
+  notes: BookNote[];
+  yearlyGoal?: YearlyGoal;
+  profile?: UserProfile;
+}
+
+/**
+ * Mengimpor data cadangan secara atomik (gabungkan atau timpa data lama).
+ */
+export async function importBackupAtomic(
+  mode: 'merge' | 'replace',
+  payload: BackupImportPayload
+): Promise<void> {
+  const db = await openDatabase();
+  const tx = db.transaction(
+    [STORES.books, STORES.covers, STORES.progressLogs, STORES.notes, STORES.settings],
+    'readwrite'
+  );
+
+  const bookStore = tx.objectStore(STORES.books);
+  const coverStore = tx.objectStore(STORES.covers);
+  const logStore = tx.objectStore(STORES.progressLogs);
+  const noteStore = tx.objectStore(STORES.notes);
+  const settingStore = tx.objectStore(STORES.settings);
+
+  if (mode === 'replace') {
+    bookStore.clear();
+    coverStore.clear();
+    logStore.clear();
+    noteStore.clear();
+  }
+
+  for (const book of payload.books) {
+    bookStore.put(book);
+  }
+  for (const cover of payload.covers) {
+    coverStore.put(cover);
+  }
+  for (const log of payload.progressLogs) {
+    logStore.put(log);
+  }
+  for (const note of payload.notes) {
+    noteStore.put(note);
+  }
+
+  if (payload.yearlyGoal) {
+    settingStore.put({
+      key: 'yearlyGoal',
+      value: payload.yearlyGoal,
+    } satisfies SettingRecord<'yearlyGoal'>);
+  }
+  if (mode === 'replace' && payload.profile) {
+    settingStore.put({
+      key: 'profile',
+      value: payload.profile,
+    } satisfies SettingRecord<'profile'>);
+  }
+
+  await txDone(tx, 'mengimpor cadangan data');
+}
+
+/** Menghapus seluruh data aplikasi secara atomik dan mengembalikan kondisi awal. */
+export async function resetAllDataAtomic(): Promise<void> {
+  const db = await openDatabase();
+  const tx = db.transaction(
+    [STORES.books, STORES.covers, STORES.progressLogs, STORES.notes, STORES.settings],
+    'readwrite'
+  );
+
+  tx.objectStore(STORES.books).clear();
+  tx.objectStore(STORES.covers).clear();
+  tx.objectStore(STORES.progressLogs).clear();
+  tx.objectStore(STORES.notes).clear();
+  tx.objectStore(STORES.settings).clear();
+
+  await txDone(tx, 'mereset seluruh data aplikasi');
 }
 
 // ---- Migrasi Sekali Jalan dari Proyek Lama (same-origin localStorage) ----

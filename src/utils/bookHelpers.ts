@@ -373,3 +373,65 @@ export function aggregatePagesReadByDate(
   }
   return totals;
 }
+
+/** Membuat ID unik baru untuk buku, log, atau catatan. */
+export function createId(prefix: string): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `${prefix}_${crypto.randomUUID().slice(0, 12)}`;
+  }
+  return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+}
+
+/** Menormalkan teks untuk pencarian (tanpa pembeda huruf besar/kecil dan tanpa tanda aksen). */
+export function normalizeSearchText(text: string): string {
+  return String(text || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+export function matchesBookQuery(
+  book: Pick<Book, 'title' | 'author'>,
+  rawQuery: string
+): boolean {
+  const q = normalizeSearchText(rawQuery);
+  if (!q) return true;
+  return (
+    normalizeSearchText(book.title).includes(q) ||
+    normalizeSearchText(book.author).includes(q)
+  );
+}
+
+const COVER_PALETTE = [
+  '#BCE0FF',
+  '#C5ADED',
+  '#FFC8DD',
+  '#A2D2FF',
+  '#FBABEB',
+] as const;
+
+/** Memilih warna solid dari palet secara deterministik berdasarkan hash judul. */
+export function getCoverPaletteColor(title: string): string {
+  const text = (title || 'bookqu').trim().toLowerCase();
+  let hash = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
+  }
+  return COVER_PALETTE[hash % COVER_PALETTE.length] ?? COVER_PALETTE[0];
+}
+
+/** Mengambil maksimal 2 inisial huruf/angka dari judul buku untuk placeholder sampul. */
+export function getTitleInitials(title: string): string {
+  const words = String(title || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (words.length === 0) return 'BK';
+  if (words.length === 1) {
+    return words[0]!.slice(0, 2).toUpperCase();
+  }
+  const first = words[0]!.charAt(0);
+  const second = words[1]!.charAt(0);
+  return `${first}${second}`.toUpperCase();
+}

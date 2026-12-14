@@ -6,7 +6,7 @@ import {
   migrateLegacyLocalStorageOnce,
   openDatabase,
 } from './db/indexedDB';
-import { useHashRoute } from './utils/router';
+import { navigate, useHashRoute } from './utils/router';
 import {
   applyWaitingServiceWorker,
   getWaitingServiceWorker,
@@ -16,29 +16,29 @@ import { Splash } from './components/Splash';
 import { Onboarding } from './components/Onboarding';
 import { BottomNav } from './components/BottomNav';
 
-const BooksScreen = lazy(() =>
-  import('./components/ScreenPlaceholders').then((m) => ({
-    default: m.BooksPlaceholder,
+const LibraryScreen = lazy(() =>
+  import('./components/LibraryScreen').then((m) => ({
+    default: m.LibraryScreen,
   }))
 );
 const BookDetailScreen = lazy(() =>
-  import('./components/ScreenPlaceholders').then((m) => ({
-    default: m.BookDetailPlaceholder,
+  import('./components/BookDetailScreen').then((m) => ({
+    default: m.BookDetailScreen,
   }))
 );
 const JournalScreen = lazy(() =>
-  import('./components/ScreenPlaceholders').then((m) => ({
-    default: m.JournalPlaceholder,
+  import('./components/JournalScreen').then((m) => ({
+    default: m.JournalScreen,
   }))
 );
 const StatsScreen = lazy(() =>
-  import('./components/ScreenPlaceholders').then((m) => ({
-    default: m.StatsPlaceholder,
+  import('./components/StatsScreen').then((m) => ({
+    default: m.StatsScreen,
   }))
 );
 const ProfileScreen = lazy(() =>
-  import('./components/ScreenPlaceholders').then((m) => ({
-    default: m.ProfilePlaceholder,
+  import('./components/ProfileScreen').then((m) => ({
+    default: m.ProfileScreen,
   }))
 );
 
@@ -89,6 +89,17 @@ export function App() {
       setHasSwUpdate(getWaitingServiceWorker() !== null);
     });
   }, []);
+
+  useEffect(() => {
+    if (!import.meta.env.PROD || !profile?.onboarded) return;
+    const timer = window.setTimeout(() => {
+      void import('./components/BookDetailScreen');
+      void import('./components/JournalScreen');
+      void import('./components/StatsScreen');
+      void import('./components/ProfileScreen');
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [profile?.onboarded]);
 
   function handleApplyUpdate() {
     if (isUserEditingForm()) {
@@ -169,13 +180,22 @@ export function App() {
               </div>
             }
           >
-            {route.name === 'books' && <BooksScreen profile={profile} />}
+            {route.name === 'books' && <LibraryScreen profile={profile} />}
             {route.name === 'book-detail' && (
               <BookDetailScreen bookId={route.bookId} />
             )}
-            {route.name === 'journal' && <JournalScreen profile={profile} />}
-            {route.name === 'stats' && <StatsScreen profile={profile} />}
-            {route.name === 'profile' && <ProfileScreen profile={profile} />}
+            {route.name === 'journal' && <JournalScreen />}
+            {route.name === 'stats' && <StatsScreen />}
+            {route.name === 'profile' && (
+              <ProfileScreen
+                profile={profile}
+                onProfileUpdated={(next) => setProfile(next)}
+                onResetAll={() => {
+                  setProfile(null);
+                  navigate('/');
+                }}
+              />
+            )}
           </Suspense>
         </main>
       </div>

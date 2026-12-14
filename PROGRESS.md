@@ -3,9 +3,9 @@
 ## 1. Konteks Proyek dan Tujuan
 
 - Folder kerja lokal: `D:\bookqu`
-- Proyek ini memodernisasi proyek lama satu file HTML ("Book Tracker" / Catatan Buku) menjadi Progressive Web App (PWA) multi-file bernama **bookqu**.
-- Fokus **Prompt 1** (selesai): fondasi proyek (audit proyek lama, setup Vite + React 19 + TypeScript strict + Tailwind CSS v4, design system, wrapper IndexedDB, logika inti murni, ikon dan PWA shell, splash GSAP, onboarding satu pengguna, persiapan repositori GitHub, dan `PROGRESS.md`).
-- Fokus **Prompt 2** (berikutnya): implementasi seluruh layar fitur penuh (Daftar Buku dan filter/tambah/edit, Detail Buku dengan log progres dan catatan/kutipan, Jurnal bacaan, Statistik dan streak, Profil dengan ekspor SheetJS/JSON, cadangan, dan tombol instalasi PWA).
+- Proyek ini memodernisasi proyek lama satu file HTML ("Book Tracker" / Catatan Buku) menjadi Progressive Web App (PWA) multi-file bernama **bookqu** (offline-first, satu pengguna, IndexedDB).
+- **Prompt 1** (selesai): fondasi proyek (audit proyek lama, setup Vite + React 19 + TypeScript strict + Tailwind CSS v4, design system, wrapper IndexedDB, logika inti murni, ikon dan PWA shell, splash GSAP, onboarding satu pengguna, persiapan repositori GitHub, dan `PROGRESS.md`).
+- **Prompt 2** (selesai): seluruh layar fitur penuh (`LibraryScreen`, `BookFormModal`, `BookDetailScreen`, `ProgressLogModal`, `NoteFormModal`, `JournalScreen`, `StatsScreen`, `ProfileScreen`), ekspor/impor JSON & Excel, penyelesaian, QA logika, dan kesiapan rilis GitHub + Vercel.
 
 ## 2. Alur Rilis
 
@@ -31,25 +31,27 @@
    - Status selalu menampilkan label teks melalui komponen `StatusBadge`.
    - Tidak ada gradien yang dipakai di seluruh UI (semua warna solid).
 2. **Tipografi Offline dan Ringan**:
-   - Memakai system font stack (`--font-sans`) tanpa CDN dan tanpa file font eksternal sehingga aplikasi 100% bisa berjalan offline sejak kunjungan pertama dan ukuran bundle CSS tetap kecil (~5.02 KB gzip).
+   - Memakai system font stack (`--font-sans`) tanpa CDN dan tanpa file font eksternal sehingga aplikasi 100% bisa berjalan offline sejak kunjungan pertama dan ukuran bundle CSS tetap kecil (~6.08 KB gzip).
 3. **Splash Screen dan Gambar Startup iOS**:
    - Splash awal memakai CSS inline `#boot-splash` di `index.html` berlatar warna tema `#C5ADED` dengan ikon `/icons/icon-192.png` agar muncul instan sebelum JS dieksekusi.
    - Komponen `Splash` menggunakan GSAP 3 core (`gsap.to`) berdurasi 450 ms untuk memudarkan `#boot-splash` setelah database terbuka, dan langsung menghapus elemen tanpa animasi jika `prefers-reduced-motion: reduce` aktif.
    - Gambar startup khusus iOS (`apple-touch-startup-image`) sengaja dilewati untuk menjaga ukuran repositori dan build tetap ringan (tetap menyertakan `apple-touch-icon` 180x180 solid tanpa transparansi).
-4. **Pembaruan Service Worker (`public/sw.js` dan `src/utils/pwa.ts`)**:
+4. **Pembaruan Service Worker dan Prefetch Layar (`public/sw.js`, `src/utils/pwa.ts`, `src/App.tsx`)**:
    - Ditulis manual tanpa Workbox dengan strategi cache-first untuk `/assets/*`, network-first berfallback cache `/index.html` untuk navigasi, dan pembersihan cache versi lama pada event `activate`.
    - Service worker hanya didaftarkan di mode produksi (`import.meta.env.PROD`).
    - Tidak memanggil `skipWaiting()` otomatis saat `install`: jika versi baru terdeteksi (`waiting`), muncul banner "Versi baru tersedia" dengan tombol "Muat Ulang" yang memeriksa apakah fokus pengguna sedang berada di elemen input/form agar pengisian form tidak terpotong paksa.
-5. **Struktur Modul Tambahan yang Disempurnakan**:
-   - Menambahkan `src/utils/pwa.ts` untuk memusatkan pendaftaran SW produksi, deteksi iOS, tangkapan `beforeinstallprompt`, dan permintaan `navigator.storage.persist()` agar mudah dipakai di layar Profil pada Prompt 2.
-   - Menambahkan `src/vite-env.d.ts` untuk dukungan tipe `import.meta.env` di TypeScript strict.
-   - Menambahkan `src/components/ScreenPlaceholders.tsx` sebagai placeholder polos yang dimuat secara `React.lazy` oleh `App.tsx`, siap diganti komponen layar fitur penuh pada Prompt 2.
+   - Di `App.tsx`, setelah onboarding selesai di mode produksi, layar lazy (`BookDetailScreen`, `JournalScreen`, `StatsScreen`, `ProfileScreen`) di-prefetch ringan setelah jeda 1.5 detik agar service worker meng-cache seluruh chunk layar setelah kunjungan pertama tanpa membebani muat awal atau memuat `xlsx`.
+5. **Komponen dan Transaksi Tambahan (Prompt 2)**:
+   - Memisahkan `NoteFormModal.tsx` agar dapat dipakai ulang oleh `BookDetailScreen` dan `JournalScreen` tanpa duplikasi logika.
+   - Menambahkan `saveBookWithCoverAtomic`, `getAllCovers`, `importBackupAtomic`, dan `resetAllDataAtomic` di `src/db/indexedDB.ts` agar operasi tulis sampul, recalculation log saat ubah `totalPages`, impor cadangan, dan reset total berjalan atomik.
+   - Memperbarui `CoverImage.tsx` agar sampul tanpa gambar memakai warna solid deterministik dari palet berdasarkan hash judul (`getCoverPaletteColor`) dan inisial judul (`getTitleInitials`).
+   - Menambahkan trap fokus keyboard (`Tab` / `Shift+Tab`) dan transisi singkat GSAP (menghormati `prefers-reduced-motion`) pada `Modal.tsx`.
+   - Mengganti `ScreenPlaceholders.tsx` dengan layar fitur penuh yang dimuat lazy lewat `React.lazy`.
 6. **Dependensi**:
-   - Runtime: `react`, `react-dom` (React 19), `lucide-react` (impor per ikon), `gsap` (core saja), `xlsx` (hanya akan dimuat via dynamic `import('xlsx')` di Prompt 2).
+   - Runtime: `react`, `react-dom` (React 19), `lucide-react` (impor per ikon), `gsap` (core saja), `xlsx` (hanya dimuat via dynamic `import('xlsx')` saat tombol Ekspor Excel ditekan di `ProfileScreen`).
    - Dev: `vite`, `@vitejs/plugin-react`, `typescript` (~5.8), `tailwindcss`, `@tailwindcss/vite`, `@types/react`, `@types/react-dom`, `sharp` (hanya untuk skrip manual `scripts/make-icons.mjs`, bukan bagian dari `npm run build`).
 7. **Migrasi Data Lama**:
    - Menyediakan `migrateLegacyLocalStorageOnce()` di `src/db/indexedDB.ts` yang berjalan satu kali apabila origin sama masih memiliki `bookTrackerProfiles_v1` atau `bookTrackerData_v1` di `localStorage` dan store `books` di IndexedDB masih kosong.
-   - Catatan: jika proyek lama dibuka lewat `file://` dan `bookqu` di-deploy ke Vercel (`https://...`), origin berbeda sehingga `localStorage` lama tidak bisa dibaca otomatis oleh browser. Untuk kasus beda origin, impor JSON lama dapat dipertimbangkan di Prompt 2 jika diperlukan.
 
 ## 5. Hasil Audit Proyek Lama
 
@@ -59,53 +61,20 @@ Berkas lama yang diaudit dan dipindahkan ke `legacy/`:
 - `legacy/README.md`
 - `legacy/book-test-data - Test Data(2).csv`
 
-Ringkasan fitur lama:
-- Multi-profil lokal (`bookTrackerProfiles_v1`), migrasi dari `bookTrackerData_v1`.
-- Daftar buku (`tbr`, `reading`, `read`, `dnf`), prioritas TBR (`next`, `someday`), format (`physical`, `ebook`, `audiobook`), kepemilikan, rak (`shelves`), tag genre/mood, seri, rating 0-5, catatan, kutipan, cover URL atau upload JPEG base64 max 200 KB.
-- Pencarian metadata ISBN/judul via Open Library, Google Books, iTunes JSONP, dan bulk import CSV/ISBN.
-- Log harian (`readingLog` dan `listenLog`), kalender bulanan, grafik 30 hari SVG/tabel, target tahunan, streak, tantangan bingo/checklist, Top 5, perbandingan antar profil, export/import JSON, mode pilih massal dengan undo 8 detik.
-
-Skema `localStorage` lama:
-- Kunci utama: `bookTrackerProfiles_v1` berisi `{ activeId, profiles: [{ id, name, emoji, color, created, lastBackupAt, lastBackupBookCount, readingGoals, data: { books, challenges } }] }`.
-- Kunci pre-profil: `bookTrackerData_v1` berisi `{ books, challenges }`.
-
-Bug dan ketidaksesuaian logika yang ditemukan di `legacy/book-tracker.html`:
-1. **Sinkronisasi progres dan log (`syncLogProgress` / `setLogEntry`)**:
-   - `readingLog` menyimpan delta halaman harian yang digabung per hari oleh `normalizeLog` (maks 1 entri per tanggal), sehingga urutan multi-sesi di hari yang sama hilang.
-   - `syncLogProgress` hanya menaikkan `book.progress` (`if (pct > book.progress)`) dan tidak pernah menurunkannya jika log dikurangi atau dihapus.
-   - `setLogEntry` hanya memperbarui `book.progress` apabila nilainya tepat sama dengan `before`; jika pengguna pernah menggeser slider manual, `progress` nyangkut dan tidak sinkron dengan log.
-   - Mengubah total halaman (`pages`) lewat modal edit buku tidak menghitung ulang persentase progres dari log yang sudah ada.
-   - Mengubah status ke `read` lewat tombol cepat atau bulk memaksa `progress = 100` tanpa menyinkronkan log, dan mengembalikan status ke `tbr` atau `reading` membiarkan `progress` tetap 100 serta `dateFinished` tetap terisi.
-2. **Penanganan tanggal**:
-   - `daysBetween` membagi selisih timestamp `Date` lokal dengan `86400000` (berisiko meleset di zona waktu dengan DST; di `bookqu` memakai `Date.UTC` pada komponen YYYY-MM-DD).
-   - `markBackedUp` memakai `toISOString()` untuk timestamp (aman untuk timestamp ISO, tetapi harus dipisahkan tegas dari tanggal harian lokal agar tidak tertukar di UTC+7 sebelum pukul 07.00).
-3. **Penyimpanan dan penghapusan data**:
-   - Seluruh profil beserta gambar sampul base64 (`coverData`) disimpan dalam satu string JSON di `localStorage` (batas ~5 MB), memperlambat serialisasi dan rawan `QuotaExceededError`.
-   - Saat penyimpanan gagal karena kuota penuh, array in-memory `data.books` sudah terlanjur termodifikasi saat hapus buku sehingga status memori dan storage tidak konsisten.
-   - `undoDelete` dibatalkan oleh aksi penyimpanan apa pun (`saveCount` bertambah), termasuk aksi kecil seperti mengganti target tahunan atau ekspor.
-4. **Ketergantungan jaringan dan UX**:
-   - `itunesJsonp` menyisipkan tag `<script>` eksternal ke `<head>`, kurang aman terhadap CSP dan tidak cocok untuk PWA offline-first.
-   - Dialog konfirmasi dan tantangan menggunakan `alert`/`confirm`/`prompt` native yang memblokir thread.
+Bug dan ketidaksesuaian logika yang ditemukan dan diperbaiki di `bookqu`:
+1. **Sinkronisasi progres dan log**: di `bookqu`, `currentPage` dan `percent` selalu diturunkan dari log terbaru lewat `recomputeLogSeries` dan `deriveProgressFromLogs`. Edit/hapus log maupun perubahan `totalPages` menghitung ulang seluruh rangkaian log dalam transaksi atomik. Pencapaian 100% tidak mengubah status ke `Read` secara diam-diam, melainkan meminta konfirmasi pengguna.
+2. **Penanganan tanggal**: seluruh tanggal harian memakai zona waktu lokal (`toLocalYmd`, `today()`, `parseYmd`, `diffDays` berbasis `Date.UTC`), tanpa `toISOString()` untuk tanggal harian.
+3. **Penyimpanan dan penghapusan data**: sampul dikompres ke `Blob` di store `covers` terpisah dari `books`; hapus buku menghapus `books`, `covers`, `progressLogs`, dan `notes` dalam satu transaksi atomik.
 
 ## 6. Model Data (`src/types.ts` dan `src/db/indexedDB.ts`)
 
 Database IndexedDB: `bookqu-db` (versi `1`).
 
-1. **`books`** (keyPath: `id`, index: `status`, `updatedAt`):
-   - `id`, `title`, `author`, `totalPages` (`number | null`), `genre`, `publisher`, `year` (`number | null`), `isbn`, `synopsis`
-   - `status` (`want` | `reading` | `paused` | `read`), `currentPage` (`number`), `percent` (`0..100`), `rating` (`1..5 | null`)
-   - `startedAt`, `finishedAt` (`YYYY-MM-DD` lokal atau `null`), `createdAt`, `updatedAt`
-2. **`covers`** (keyPath: `bookId`):
-   - `bookId`, `blob` (`Blob` hasil kompresi sisi klien maks sisi terpanjang 600px)
-3. **`progressLogs`** (keyPath: `id`, index: `bookId`, `date`):
-   - `id`, `bookId`, `date` (`YYYY-MM-DD` lokal), `page` (`number | null`), `percent` (`0..100`), `pagesRead` (`number >= 0`), `isCorrection` (`boolean` opsional), `note`, `createdAt`
-4. **`notes`** (keyPath: `id`, index: `bookId`, `createdAt`):
-   - `id`, `bookId`, `type` (`note` | `quote`), `text`, `page` (`number | null`), `favorite` (`boolean`), `createdAt`, `updatedAt`
-5. **`settings`** (keyPath: `key`):
-   - `profile`: `{ name, purpose, createdAt, onboarded }`
-   - `yearlyGoal`: `{ year, target }`
-   - `storagePersisted`: `boolean`
-   - `legacyMigrated`: `boolean`
+1. **`books`** (keyPath: `id`, index: `status`, `updatedAt`)
+2. **`covers`** (keyPath: `bookId`)
+3. **`progressLogs`** (keyPath: `id`, index: `bookId`, `date`)
+4. **`notes`** (keyPath: `id`, index: `bookId`, `createdAt`)
+5. **`settings`** (keyPath: `key`: `profile`, `yearlyGoal`, `storagePersisted`, `legacyMigrated`)
 
 ## 7. Struktur Folder Aktual
 
@@ -132,13 +101,20 @@ bookqu/
     make-icons.mjs
   src/
     components/
+      BookDetailScreen.tsx
+      BookFormModal.tsx
       BottomNav.tsx
       ConfirmDialog.tsx
       CoverImage.tsx
+      JournalScreen.tsx
+      LibraryScreen.tsx
       Modal.tsx
+      NoteFormModal.tsx
       Onboarding.tsx
-      ScreenPlaceholders.tsx
+      ProfileScreen.tsx
+      ProgressLogModal.tsx
       Splash.tsx
+      StatsScreen.tsx
       StatusBadge.tsx
     db/
       indexedDB.ts
@@ -172,41 +148,51 @@ bookqu/
 - [x] Langkah 0: Audit proyek lama dan pindahkan berkas lama ke `legacy/`
 - [x] Langkah 1: Setup Vite 6, React 19, TypeScript strict, Tailwind CSS v4, lucide-react, GSAP 3, xlsx, `engines` Node >=20, dan `vercel.json`
 - [x] Langkah 2: Susun struktur folder proyek
-- [x] Langkah 3: Buat design system di `src/index.css` dengan palet pastel, tinta gelap kontras WCAG AA, token jarak/radius/bayangan, `prefers-reduced-motion`, target sentuh 44px, tata letak mobile bottom nav & desktop rail
-- [x] Langkah 4: Buat model data `src/types.ts` dan wrapper IndexedDB `src/db/indexedDB.ts` dengan penghapusan atomik dan migrasi sekali jalan
-- [x] Langkah 5: Buat logika inti murni (`dateHelpers.ts`, `bookHelpers.ts`, `imageHelpers.ts`, `streakLogic.ts`, `router.ts`, `pwa.ts`)
-- [x] Langkah 6: Buat ikon PWA lewat `scripts/make-icons.mjs`, `manifest.json`, `sw.js`, `index.html` dengan splash inline, dan komponen `Splash` dengan GSAP
-- [x] Langkah 7: Buat `Onboarding`, `BottomNav`, `StatusBadge`, `CoverImage`, `ConfirmDialog`, `Modal`, dan kerangka `App.tsx` dengan lazy placeholder
-- [x] Langkah 8: Buat `.gitignore`, `.gitattributes`, `README.md`, pemeriksaan kapitalisasi, path absolut, bebas emoji/em-dash/en-dash, dan inisialisasi git + commit lokal
-- [x] Langkah 9: Buat dan mutakhirkan `PROGRESS.md` serta verifikasi `tsc --noEmit` dan `npm run build`
+- [x] Langkah 3: Buat design system di `src/index.css`
+- [x] Langkah 4: Buat model data `src/types.ts` dan wrapper IndexedDB `src/db/indexedDB.ts`
+- [x] Langkah 5: Buat logika inti murni di `src/utils/`
+- [x] Langkah 6: Buat ikon PWA lewat `scripts/make-icons.mjs`, `manifest.json`, `sw.js`, `index.html`, dan `Splash`
+- [x] Langkah 7: Buat `Onboarding`, `BottomNav`, `StatusBadge`, `CoverImage`, `ConfirmDialog`, `Modal`, dan `App.tsx`
+- [x] Langkah 8: Buat `.gitignore`, `.gitattributes`, `README.md`, pemeriksaan teks/kapitalisasi, dan inisialisasi git + commit lokal
+- [x] Langkah 9: Buat `PROGRESS.md` dan verifikasi build
 
-### Prompt 2 (Layar Fitur - belum dikerjakan)
-- [ ] Layar Buku (`#/`) : daftar buku, pencarian, filter status, tambah dan edit buku, unggah sampul terkompresi
-- [ ] Layar Detail Buku (`#/book/:id`) : tampilkan info lengkap, log progres (tambah/edit/hapus log, konfirmasi 100% ke Read, konfirmasi balik ke Want to Read), catatan dan kutipan
-- [ ] Layar Jurnal (`#/journal`) : linimasa log progres harian, penjumlahan halaman per tanggal, daftar kutipan favorit
-- [ ] Layar Statistik (`#/stats`) : ringkasan bacaan, target tahunan (`yearlyGoal`), streak (`calculateReadingStreak`), grafik/tabel ringan tanpa library chart
-- [ ] Layar Profil (`#/profile`) : edit nama/tujuan, status `storagePersisted`, tombol Install PWA (`beforeinstallprompt`) dan petunjuk manual iOS, ekspor Excel via dynamic `import('xlsx')`, ekspor/impor cadangan JSON, pembersihan data
-- [ ] Uji menyeluruh semua alur fitur, `npx tsc --noEmit`, `npm run build`, dan perbarui `PROGRESS.md`
+### Prompt 2 (Layar Fitur dan Kesiapan Rilis)
+- [x] Layar Buku (`#/` - `LibraryScreen.tsx`): sapaan, pencarian debounced tanpa pembeda huruf/aksen, chip filter status berjumlah, pengurutan, grid cover responsif, placeholder inisial warna palet, keadaan kosong
+- [x] Form Buku (`BookFormModal.tsx`): unggah/kompres/pratinjau/hapus cover, validasi inline, info tambahan lipat, rating saat Read, transaksi atomik
+- [x] Layar Detail Buku (`#/book/:id` - `BookDetailScreen.tsx`): info lengkap, kontrol 4 status sesuai `bookHelpers`, progres bar, tab Riwayat (dikelompokkan per tanggal, edit/hapus log + hitung ulang), tab Catatan (filter, favorit, salin kutipan, tambah/ubah/hapus), hapus buku atomik via `ConfirmDialog`
+- [x] Modal Log Progres (`ProgressLogModal.tsx`): tanggal lokal bawaan hari ini, mode Halaman/Persen, pratinjau langsung, peringatan koreksi mundur, tawaran status Read saat 100%
+- [x] Layar Jurnal (`#/journal` - `JournalScreen.tsx` + `NoteFormModal.tsx`): linimasa gabungan catatan dan kutipan, filter jenis & buku, pencarian, opsi entri progres, tambah cepat, salin kutipan
+- [x] Layar Statistik (`#/stats` - `StatsScreen.tsx`): selesai tahun ini vs target, halaman 30 hari terakhir, streak harian, jumlah per status, grafik batang SVG 12 minggu dengan label angka
+- [x] Layar Profil (`#/profile` - `ProfileScreen.tsx`): edit nama/tujuan/target, ekspor/impor JSON (gabung/timpa + validasi), ekspor Excel via dynamic `import('xlsx')`, status `storagePersisted` + edukasi backup iOS, tombol Install PWA / petunjuk iOS, reset data dengan konfirmasi ketik `HAPUS`, nomor versi aplikasi
+- [x] Aksesibilitas dan gerak: trap fokus di `Modal`, tutup dengan Escape, atribut ARIA, label input, target sentuh >=44px, GSAP singkat dengan `prefers-reduced-motion`
+- [x] QA logika dan build: verifikasi skenario logika inti + router + Excel 3 sheet lewat skrip Node, `npx tsc --noEmit`, `npm run build`, pemindaian bebas emoji/em-dash/en-dash/path absolut, dan pembaruan `README.md` + `PROGRESS.md`
 
 ## 9. Log Pekerjaan
 
-- **2026-12-14**:
-  - Membaca penuh `book-tracker.html` (3702 baris), `README.md`, `DESIGN.md`, dan `book-test-data - Test Data(2).csv`, lalu memindahkannya ke `legacy/`.
-  - Menyiapkan proyek Vite 6 + React 19 + TypeScript 5.8 strict + Tailwind CSS v4 + Lucide React + GSAP 3 + xlsx + sharp (dev).
-  - Menjalankan `scripts/make-icons.mjs` untuk membuat 6 aset ikon PWA di `public/icons/`.
-  - Mengimplementasikan `src/index.css`, `src/types.ts`, `src/db/indexedDB.ts`, seluruh modul di `src/utils/`, komponen dasar di `src/components/`, `src/App.tsx`, `src/main.tsx`, `index.html`, `public/manifest.json`, `public/sw.js`, dan `vercel.json`.
-  - Verifikasi `npx tsc --noEmit` dan `npm run build` berhasil (0 error).
-  - Verifikasi pratinjau produksi di browser pada `http://localhost:4173/`: splash hilang, onboarding tersimpan ke IndexedDB, navigasi hash dan reload persisten bekerja, `manifest.json` dan `sw.js` merespons HTTP 200 OK.
-  - Verifikasi pemindaian bebas emoji, em dash, en dash, dan path Windows absolut di seluruh berkas sumber dan konfigurasi.
-  - Menyiapkan `.gitignore`, `.gitattributes`, `README.md`, inisialisasi Git (`main`), dan commit lokal.
+- **2026-12-14 (Prompt 1)**:
+  - Audit proyek lama dan pindahkan ke `legacy/`, setup Vite + React 19 + TS strict + Tailwind v4, buat design system, IndexedDB wrapper, logika inti, ikon PWA, splash GSAP, onboarding, uji pratinjau browser dasar, serta commit awal (`662df5e`).
+- **2026-12-14 (Prompt 2)**:
+  - Memperluas `src/db/indexedDB.ts` (`saveBookWithCoverAtomic`, `getAllCovers`, `importBackupAtomic`, `resetAllDataAtomic`), `src/utils/bookHelpers.ts` (`createId`, `normalizeSearchText`, `matchesBookQuery`, `getCoverPaletteColor`, `getTitleInitials`), `CoverImage.tsx` (placeholder warna palet berbasis hash judul), dan `Modal.tsx` (trap fokus keyboard + GSAP).
+  - Mengimplementasikan `BookFormModal.tsx`, `ProgressLogModal.tsx`, `LibraryScreen.tsx`, `NoteFormModal.tsx`, `BookDetailScreen.tsx`, `JournalScreen.tsx`, `StatsScreen.tsx`, dan `ProfileScreen.tsx`, lalu menghubungkannya secara lazy di `src/App.tsx` (menghapus `ScreenPlaceholders.tsx`).
+  - Memperbarui `README.md` agar daftar fitur sesuai implementasi akhir.
+  - Menjalankan skrip QA Node (lulus untuk tanggal lokal sebelum 07.00 WIB, pencarian aksen/case, buku tanpa total halaman, ubah total halaman setelah log, koreksi mundur, dua log di tanggal sama, hapus log terbaru, konfirmasi 100% ke Read, log pada status Paused, streak, hash router, dan pembuatan file Excel 3 sheet via `xlsx`).
+  - Menjalankan `npx tsc --noEmit` dan `npm run build` tanpa error (bundle utama ~108.8 KB gzip, chunk `xlsx` terpisah ~143.1 KB gzip).
+  - Menjalankan pemindaian karakter terlarang (bebas emoji, em dash, en dash, dan path absolut Windows di luar `PROGRESS.md`).
 
 ## 10. Masalah yang Diketahui / Catatan Pengujian
 
-- Pada pengujian otomatis lewat subagent `webview_browser`, evaluasi JS langsung (`navigator.serviceWorker.controller`) dan simulasi mode offline (`setOffline`) tidak tersedia di API subagent tersebut. Pengguna disarankan memeriksa satu kali di Chrome DevTools (Application -> Service Workers -> centang Offline lalu reload) untuk konfirmasi visual tambahan bila diperlukan.
+- Uji otomatis end-to-end UI via subagent `browser` (`flash`) pada tahap Prompt 2 gagal dijalankan karena kuota model pada subagent mencapai batas (HTTP 429 `RESOURCE_EXHAUSTED`), dan pada verifikasi Prompt 1 subagent `webview_browser` tidak mendukung kontrol jaringan offline CDP maupun `page.evaluate`. Oleh karena itu, seluruh alur logika inti dan build produksi sudah teruji otomatis, sedangkan pengujian interaktif penuh di browser (termasuk uji klik seluruh layar, ekspor/impor file nyata, dan reload offline di DevTools -> Application -> Service Workers) disarankan dilakukan manual satu kali sebelum/sesudah deploy.
 
-## 11. Langkah Berikutnya (Untuk Prompt 2)
+## 11. Ide Pengembangan Berikutnya
 
-1. Jalankan Protokol Lanjut: baca `PROGRESS.md`, cek struktur folder, jalankan `npx tsc --noEmit` dan `npm run build`.
-2. Gantikan placeholder di `src/components/ScreenPlaceholders.tsx` dengan layar fitur nyata yang dimuat secara lazy di `src/App.tsx`.
-3. Gunakan helper yang sudah siap pakai di `src/db/indexedDB.ts`, `src/utils/bookHelpers.ts`, `src/utils/dateHelpers.ts`, `src/utils/imageHelpers.ts`, `src/utils/streakLogic.ts`, `src/utils/router.ts`, dan `src/utils/pwa.ts`, serta komponen `StatusBadge`, `CoverImage`, `ConfirmDialog`, dan `Modal`.
-4. Muat library `xlsx` hanya lewat `await import('xlsx')` di handler ekspor pada layar Profil.
+- Menambahkan impor berkas JSON dari proyek lama (`bookTrackerProfiles_v1`) bagi pengguna yang sebelumnya membuka `book-tracker.html` lewat `file://`.
+- Menambahkan dukungan cari/ambil metadata buku opsional lewat ISBN saat perangkat online.
+- Menambahkan mode gelap otomatis atau pilihan tema kontras tinggi di layar Profil.
+
+## 12. Langkah Rilis ke GitHub dan Vercel
+
+1. Buat repositori kosong di GitHub (tanpa README, tanpa `.gitignore` bawaan GitHub agar tidak konflik).
+2. Di `D:\bookqu` jalankan: `git remote add origin URL_REPO`, `git branch -M main`, `git push -u origin main`.
+3. Di Vercel pilih Add New Project, impor repositori itu, framework preset Vite, build command `npm run build`, output directory `dist`, lalu Deploy.
+4. Setelah live, buka lewat HTTPS di smartphone dan uji instalasi PWA (Android lewat tombol Install, iOS lewat Bagikan lalu Tambah ke Layar Utama).
+5. Untuk pembaruan berikutnya: `git add`, `git commit`, `git push`, dan Vercel akan men-deploy otomatis.

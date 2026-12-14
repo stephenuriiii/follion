@@ -1,0 +1,980 @@
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import gsap from 'gsap';
+import { Download, FileSpreadsheet, Smartphone, Trash2, Upload } from 'lucide-react';
+import type {
+  Book,
+  BookCover,
+  BookNote,
+  BookStatus,
+  NoteType,
+  ProgressLog,
+  UserProfile,
+  UserPurpose,
+  YearlyGoal,
+} from '../types';
+import {
+  DatabaseError,
+  getAllBooks,
+  getAllCovers,
+  getAllNotes,
+  getAllProgressLogs,
+  getSetting,
+  getYearlyGoal,
+  importBackupAtomic,
+  resetAllDataAtomic,
+  saveProfile,
+  saveYearlyGoal,
+  setSetting,
+  type BackupImportPayload,
+} from '../db/indexedDB';
+import { clampPercent, STATUS_LABELS } from '../utils/bookHelpers';
+import { isValidYmd, today, toLocalYmd } from '../utils/dateHelpers';
+import {
+  clearDeferredInstallPrompt,
+  getDeferredInstallPrompt,
+  isIosDevice,
+  isStandaloneMode,
+  requestPersistentStorage,
+  subscribeInstallPrompt,
+} from '../utils/pwa';
+import { Modal } from './Modal';
+
+interface ProfileScreenProps {
+  profile: UserProfile;
+  onProfileUpdated: (next: UserProfile) => void;
+  onResetAll: () => void;
+}
+
+const APP_VERSION = '1.0.0';
+const RESET_CONFIRM_WORD = 'HAPUS';
+
+const PURPOSE_OPTIONS: ReadonlyArray<{ value: UserPurpose; label: string }> = [
+  { value: 'daily_log', label: 'Mencatat bacaan harian' },
+  { value: 'yearly_goal', label: 'Mengejar target tahunan' },
+  { value: 'study_research', label: 'Bahan belajar atau riset' },
+  { value: 'collection', label: 'Sekadar koleksi pribadi' },
+];
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ''));
+    reader.onerror = () => reject(new Error('Gagal membaca blob sampul.'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+function dataUrlToBlob(dataUrl: string): Blob | null {
+  try {
+    const parts = dataUrl.split(',');
+    const header = parts[0];
+    const body = parts[1];
+    if (!header || !body) return null;
+    const match = /^data:(image\/[a-z0-9.+-]+);base64$/i.exec(header);
+    if (!match || !match[1]) return null;
+    const bin = atob(body);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    return new Blob([bytes], { type: match[1] });
+  } catch {
+    return null;
+  }
+}
+
+function downloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+const VALID_STATUSES: readonly BookStatus[] = ['want', 'reading', 'paused', 'read'];
+const VALID_NOTE_TYPES: readonly NoteType[] = ['note', 'quote'];
+const VALID_PURPOSES: readonly UserPurpose[] = [
+  'daily_log',
+  'yearly_goal',
+  'study_research',
+  'collection',
+];
+
+function validateAndParseBackup(raw: unknown): BackupImportPayload {
+  if (!raw || typeof raw !== 'object') {
+    throw new Error('Format berkas cadangan tidak valid.');
+  }
+  const obj = raw as Record<string, unknown>;
+  if (!Array.isArray(obj.books)) {
+    throw new Error('Berkas cadangan tidak memiliki daftar buku yang valid.');
+  }
+
+  const nowIso = new Date().toISOString();
+  const books: Book[] = [];
+  const bookIds = new Set<string>();
+
+  for (const item of obj.books) {
+    if (!item || typeof item !== 'object') {
+      throw new Error('Ditemukan data buku yang rusak dalam berkas.');
+    }
+    const b = item as Record<string, unknown>;
+    if (typeof b.id !== 'string' || !b.id.trim() || typeof b.title !== 'string' || !b.title.trim()) {
+      throw new Error('Setiap buku harus memiliki id dan judul yang valid.');
+    }
+    const status: BookStatus = VALID_STATUSES.includes(b.status as BookStatus)
+      ? (b.status as BookStatus)
+      : 'want';
+    const totalPages =
+      typeof b.totalPages === 'number' && Number.isFinite(b.totalPages) && b.totalPages > 0
+        ? Math.round(b.totalPages)
+        : null;
+    const currentPage =
+      typeof b.currentPage === 'number' && Number.isFinite(b.currentPage) && b.currentPage >= 0
+        ? Math.round(b.currentPage)
+        : 0;
+    const percent = clampPercent(Number(b.percent ?? 0));
+    const rating =
+      typeof b.rating === 'number' && b.rating >= 1 && b.rating <= 5
+        ? Math.round(b.rating)
+        : null;
+    const year =
+      typeof b.year === 'number' && Number.isInteger(b.year) && b.year >= 1000 && b.year <= 2100
+        ? b.year
+        : null;
+
+    bookIds.add(b.id);
+    books.push({
+      id: b.id,
+      title: b.title.trim(),
+      author: typeof b.author === 'string' ? b.author : '',
+      totalPages,
+      genre: typeof b.genre === 'string' ? b.genre : '',
+      publisher: typeof b.publisher === 'string' ? b.publisher : '',
+      year,
+      isbn: typeof b.isbn === 'string' ? b.isbn : '',
+      synopsis: typeof b.synopsis === 'string' ? b.synopsis : '',
+      status,
+      currentPage: totalPages ? Math.min(totalPages, currentPage) : currentPage,
+      percent,
+      rating,
+      startedAt: isValidYmd(b.startedAt as string) ? (b.startedAt as string) : null,
+      finishedAt: isValidYmd(b.finishedAt as string) ? (b.finishedAt as string) : null,
+      createdAt: typeof b.createdAt === 'string' && b.createdAt ? b.createdAt : nowIso,
+      updatedAt: typeof b.updatedAt === 'string' && b.updatedAt ? b.updatedAt : nowIso,
+    });
+  }
+
+  const progressLogs: ProgressLog[] = [];
+  if (obj.progressLogs !== undefined) {
+    if (!Array.isArray(obj.progressLogs)) {
+      throw new Error('Data progressLogs dalam berkas tidak valid.');
+    }
+    for (const item of obj.progressLogs) {
+      if (!item || typeof item !== 'object') continue;
+      const l = item as Record<string, unknown>;
+      if (
+        typeof l.id !== 'string' ||
+        !l.id ||
+        typeof l.bookId !== 'string' ||
+        !bookIds.has(l.bookId) ||
+        !isValidYmd(l.date as string)
+      ) {
+        continue;
+      }
+      const page =
+        typeof l.page === 'number' && Number.isFinite(l.page) && l.page >= 0
+          ? Math.round(l.page)
+          : null;
+      const pagesRead =
+        typeof l.pagesRead === 'number' && Number.isFinite(l.pagesRead) && l.pagesRead >= 0
+          ? Math.round(l.pagesRead)
+          : 0;
+      progressLogs.push({
+        id: l.id,
+        bookId: l.bookId,
+        date: l.date as string,
+        page,
+        percent: clampPercent(Number(l.percent ?? 0)),
+        pagesRead,
+        isCorrection: Boolean(l.isCorrection),
+        note: typeof l.note === 'string' ? l.note : '',
+        createdAt: typeof l.createdAt === 'string' && l.createdAt ? l.createdAt : nowIso,
+      });
+    }
+  }
+
+  const notes: BookNote[] = [];
+  if (obj.notes !== undefined) {
+    if (!Array.isArray(obj.notes)) {
+      throw new Error('Data notes dalam berkas tidak valid.');
+    }
+    for (const item of obj.notes) {
+      if (!item || typeof item !== 'object') continue;
+      const n = item as Record<string, unknown>;
+      if (
+        typeof n.id !== 'string' ||
+        !n.id ||
+        typeof n.bookId !== 'string' ||
+        !bookIds.has(n.bookId) ||
+        typeof n.text !== 'string' ||
+        !n.text.trim()
+      ) {
+        continue;
+      }
+      const type: NoteType = VALID_NOTE_TYPES.includes(n.type as NoteType)
+        ? (n.type as NoteType)
+        : 'note';
+      const page =
+        typeof n.page === 'number' && Number.isFinite(n.page) && n.page > 0
+          ? Math.round(n.page)
+          : null;
+      notes.push({
+        id: n.id,
+        bookId: n.bookId,
+        type,
+        text: n.text.trim(),
+        page,
+        favorite: Boolean(n.favorite),
+        createdAt: typeof n.createdAt === 'string' && n.createdAt ? n.createdAt : nowIso,
+        updatedAt: typeof n.updatedAt === 'string' && n.updatedAt ? n.updatedAt : nowIso,
+      });
+    }
+  }
+
+  const covers: BookCover[] = [];
+  if (Array.isArray(obj.covers)) {
+    for (const item of obj.covers) {
+      if (!item || typeof item !== 'object') continue;
+      const c = item as Record<string, unknown>;
+      if (
+        typeof c.bookId !== 'string' ||
+        !bookIds.has(c.bookId) ||
+        typeof c.dataUrl !== 'string'
+      ) {
+        continue;
+      }
+      const blob = dataUrlToBlob(c.dataUrl);
+      if (blob) {
+        covers.push({ bookId: c.bookId, blob });
+      }
+    }
+  }
+
+  let yearlyGoal: YearlyGoal | undefined;
+  if (obj.yearlyGoal && typeof obj.yearlyGoal === 'object') {
+    const g = obj.yearlyGoal as Record<string, unknown>;
+    if (
+      typeof g.year === 'number' &&
+      Number.isInteger(g.year) &&
+      typeof g.target === 'number' &&
+      Number.isInteger(g.target) &&
+      g.target > 0
+    ) {
+      yearlyGoal = { year: g.year, target: g.target };
+    }
+  }
+
+  let importedProfile: UserProfile | undefined;
+  if (obj.profile && typeof obj.profile === 'object') {
+    const p = obj.profile as Record<string, unknown>;
+    if (typeof p.name === 'string' && p.name.trim()) {
+      const purpose: UserPurpose = VALID_PURPOSES.includes(p.purpose as UserPurpose)
+        ? (p.purpose as UserPurpose)
+        : 'daily_log';
+      importedProfile = {
+        name: p.name.trim(),
+        purpose,
+        createdAt: isValidYmd(p.createdAt as string)
+          ? (p.createdAt as string)
+          : today(),
+        onboarded: true,
+      };
+    }
+  }
+
+  return {
+    books,
+    covers,
+    progressLogs,
+    notes,
+    yearlyGoal,
+    profile: importedProfile,
+  };
+}
+
+export function ProfileScreen({
+  profile,
+  onProfileUpdated,
+  onResetAll,
+}: ProfileScreenProps) {
+  const containerRef = useRef<HTMLElement | null>(null);
+  const currentYear = Number(today().slice(0, 4));
+
+  const [name, setName] = useState(profile.name);
+  const [purpose, setPurpose] = useState<UserPurpose>(profile.purpose);
+  const [goalInput, setGoalInput] = useState('');
+  const [savingProfile, setSavingProfile] = useState(false);
+
+  const [storagePersisted, setStoragePersisted] = useState<boolean | null>(null);
+  const [exportingJson, setExportingJson] = useState(false);
+  const [exportingExcel, setExportingExcel] = useState(false);
+
+  const [pendingImport, setPendingImport] = useState<BackupImportPayload | null>(
+    null
+  );
+  const [importing, setImporting] = useState(false);
+
+  const [resetModalOpen, setResetModalOpen] = useState(false);
+  const [resetPhrase, setResetPhrase] = useState('');
+  const [resetting, setResetting] = useState(false);
+
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const [hasInstallPrompt, setHasInstallPrompt] = useState(
+    () => getDeferredInstallPrompt() !== null
+  );
+  const standalone = isStandaloneMode();
+  const isIos = isIosDevice();
+
+  useEffect(() => {
+    setName(profile.name);
+    setPurpose(profile.purpose);
+  }, [profile]);
+
+  useEffect(() => {
+    void Promise.all([getYearlyGoal(), getSetting('storagePersisted')]).then(
+      async ([goal, storedPersist]) => {
+        if (goal && goal.year === currentYear) {
+          setGoalInput(String(goal.target));
+        }
+        let livePersist = storedPersist ?? false;
+        if (navigator.storage && typeof navigator.storage.persisted === 'function') {
+          try {
+            livePersist = await navigator.storage.persisted();
+          } catch {
+            // Gunakan nilai yang tersimpan di IndexedDB
+          }
+        }
+        setStoragePersisted(livePersist);
+      }
+    );
+  }, [currentYear]);
+
+  useEffect(() => {
+    return subscribeInstallPrompt(() => {
+      setHasInstallPrompt(getDeferredInstallPrompt() !== null);
+    });
+  }, []);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const tween = gsap.fromTo(
+      el,
+      { opacity: 0, y: 6 },
+      { opacity: 1, y: 0, duration: 0.2, ease: 'power2.out' }
+    );
+    return () => {
+      tween.kill();
+    };
+  }, []);
+
+  async function handleSaveSettings(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setStatusMsg(null);
+    setErrorMsg(null);
+
+    const trimmedName = name.trim();
+    if (!trimmedName) {
+      setErrorMsg('Nama panggilan wajib diisi.');
+      return;
+    }
+
+    let targetGoal = 0;
+    if (goalInput.trim()) {
+      const parsed = Number(goalInput.trim());
+      if (!Number.isInteger(parsed) || parsed < 1 || parsed > 9999) {
+        setErrorMsg('Target tahunan harus berupa angka bulat 1 sampai 9999.');
+        return;
+      }
+      targetGoal = parsed;
+    }
+
+    setSavingProfile(true);
+    try {
+      const updatedProfile: UserProfile = {
+        ...profile,
+        name: trimmedName,
+        purpose,
+      };
+      await saveProfile(updatedProfile);
+      await saveYearlyGoal({ year: currentYear, target: targetGoal });
+      onProfileUpdated(updatedProfile);
+      setStatusMsg('Pengaturan profil dan target tahunan tersimpan.');
+    } catch (err) {
+      setErrorMsg(
+        err instanceof DatabaseError ? err.userMessage : 'Gagal menyimpan pengaturan.'
+      );
+    } finally {
+      setSavingProfile(false);
+    }
+  }
+
+  async function handleRequestPersist() {
+    setErrorMsg(null);
+    const granted = await requestPersistentStorage();
+    await setSetting('storagePersisted', granted);
+    setStoragePersisted(granted);
+    setStatusMsg(
+      granted
+        ? 'Penyimpanan persisten aktif.'
+        : 'Peramban belum mengaktifkan penyimpanan persisten otomatis. Lakukan cadangan berkala.'
+    );
+  }
+
+  async function handleExportJson() {
+    setExportingJson(true);
+    setErrorMsg(null);
+    setStatusMsg(null);
+    try {
+      const [books, covers, progressLogs, notes, yearlyGoal] = await Promise.all([
+        getAllBooks(),
+        getAllCovers(),
+        getAllProgressLogs(),
+        getAllNotes(),
+        getYearlyGoal(),
+      ]);
+
+      const encodedCovers: Array<{ bookId: string; dataUrl: string }> = [];
+      for (const c of covers) {
+        const dataUrl = await blobToDataUrl(c.blob);
+        if (dataUrl) encodedCovers.push({ bookId: c.bookId, dataUrl });
+      }
+
+      const payload = {
+        app: 'bookqu',
+        version: APP_VERSION,
+        exportedAt: new Date().toISOString(),
+        profile,
+        yearlyGoal: yearlyGoal ?? null,
+        books,
+        covers: encodedCovers,
+        progressLogs,
+        notes,
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {
+        type: 'application/json',
+      });
+      downloadBlob(blob, `bookqu-backup-${today()}.json`);
+      setStatusMsg('Cadangan JSON berhasil diunduh.');
+    } catch (err) {
+      setErrorMsg(
+        err instanceof DatabaseError ? err.userMessage : 'Gagal mengekspor JSON.'
+      );
+    } finally {
+      setExportingJson(false);
+    }
+  }
+
+  function handleSelectJsonImport(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    setErrorMsg(null);
+    setStatusMsg(null);
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result ?? ''));
+        const validated = validateAndParseBackup(parsed);
+        setPendingImport(validated);
+      } catch (err) {
+        setErrorMsg(
+          err instanceof Error
+            ? err.message
+            : 'Berkas JSON tidak dapat dibaca atau tidak valid.'
+        );
+      }
+    };
+    reader.onerror = () => setErrorMsg('Gagal membaca berkas dari perangkat.');
+    reader.readAsText(file);
+  }
+
+  async function handleRunImport(mode: 'merge' | 'replace') {
+    if (!pendingImport) return;
+    setImporting(true);
+    setErrorMsg(null);
+    try {
+      await importBackupAtomic(mode, pendingImport);
+      if (mode === 'replace' && pendingImport.profile) {
+        onProfileUpdated(pendingImport.profile);
+      }
+      if (pendingImport.yearlyGoal && pendingImport.yearlyGoal.year === currentYear) {
+        setGoalInput(
+          pendingImport.yearlyGoal.target > 0
+            ? String(pendingImport.yearlyGoal.target)
+            : ''
+        );
+      }
+      const importedCount = pendingImport.books.length;
+      setPendingImport(null);
+      setStatusMsg(
+        `Impor selesai (${importedCount} buku dengan mode ${
+          mode === 'merge' ? 'gabung' : 'timpa'
+        }).`
+      );
+    } catch (err) {
+      setErrorMsg(
+        err instanceof DatabaseError ? err.userMessage : 'Gagal mengimpor cadangan.'
+      );
+    } finally {
+      setImporting(false);
+    }
+  }
+
+  async function handleExportExcel() {
+    setExportingExcel(true);
+    setErrorMsg(null);
+    setStatusMsg(null);
+    try {
+      const [books, progressLogs, notes, XLSX] = await Promise.all([
+        getAllBooks(),
+        getAllProgressLogs(),
+        getAllNotes(),
+        import('xlsx'),
+      ]);
+
+      const titleMap = new Map<string, string>();
+      for (const b of books) titleMap.set(b.id, b.title);
+
+      const bookRows = books.map((b) => ({
+        ID: b.id,
+        Judul: b.title,
+        Penulis: b.author,
+        Status: STATUS_LABELS[b.status],
+        'Halaman Saat Ini': b.currentPage,
+        'Total Halaman': b.totalPages ?? '',
+        'Persen (%)': b.percent,
+        Rating: b.rating ?? '',
+        Genre: b.genre,
+        Penerbit: b.publisher,
+        Tahun: b.year ?? '',
+        ISBN: b.isbn,
+        'Tanggal Mulai': b.startedAt ?? '',
+        'Tanggal Selesai': b.finishedAt ?? '',
+        Sinopsis: b.synopsis,
+      }));
+
+      const logRows = progressLogs.map((l) => ({
+        ID: l.id,
+        'Judul Buku': titleMap.get(l.bookId) ?? l.bookId,
+        Tanggal: l.date,
+        Halaman: l.page ?? '',
+        'Persen (%)': l.percent,
+        'Halaman Dibaca': l.pagesRead,
+        Koreksi: l.isCorrection ? 'Ya' : 'Tidak',
+        Catatan: l.note,
+      }));
+
+      const noteRows = notes.map((n) => ({
+        ID: n.id,
+        'Judul Buku': titleMap.get(n.bookId) ?? n.bookId,
+        Jenis: n.type === 'quote' ? 'Kutipan' : 'Catatan',
+        Isi: n.text,
+        Halaman: n.page ?? '',
+        Favorit: n.favorite ? 'Ya' : 'Tidak',
+        Tanggal: toLocalYmd(new Date(n.createdAt)),
+      }));
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(
+        wb,
+        XLSX.utils.json_to_sheet(bookRows),
+        'Buku'
+      );
+      XLSX.utils.book_append_sheet(
+        wb,
+        XLSX.utils.json_to_sheet(logRows),
+        'Riwayat Progres'
+      );
+      XLSX.utils.book_append_sheet(
+        wb,
+        XLSX.utils.json_to_sheet(noteRows),
+        'Catatan'
+      );
+
+      const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer;
+      const blob = new Blob([out], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      });
+      downloadBlob(blob, `bookqu-data-${today()}.xlsx`);
+      setStatusMsg('Berkas Excel berhasil dibuat.');
+    } catch (err) {
+      setErrorMsg(
+        err instanceof DatabaseError
+          ? err.userMessage
+          : 'Gagal mengekspor data ke Excel.'
+      );
+    } finally {
+      setExportingExcel(false);
+    }
+  }
+
+  async function handleInstallApp() {
+    const promptEvent = getDeferredInstallPrompt();
+    if (!promptEvent) return;
+    await promptEvent.prompt();
+    await promptEvent.userChoice;
+    clearDeferredInstallPrompt();
+  }
+
+  async function handleConfirmResetAll() {
+    if (resetPhrase.trim().toUpperCase() !== RESET_CONFIRM_WORD) return;
+    setResetting(true);
+    setErrorMsg(null);
+    try {
+      await resetAllDataAtomic();
+      setResetModalOpen(false);
+      onResetAll();
+    } catch (err) {
+      setErrorMsg(
+        err instanceof DatabaseError
+          ? err.userMessage
+          : 'Gagal menghapus seluruh data.'
+      );
+      setResetting(false);
+    }
+  }
+
+  return (
+    <section ref={containerRef} className="space-y-5">
+      <header>
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] m-0">
+          Profil & Cadangan
+        </h1>
+        <p className="text-sm text-[var(--ink-secondary)] m-0 mt-0.5">
+          Kelola identitas lokal, target tahunan, serta ekspor dan cadangan data.
+        </p>
+      </header>
+
+      {statusMsg ? (
+        <p
+          role="status"
+          className="text-sm px-4 py-3 rounded-[var(--radius-md)] bg-[var(--success-bg)] text-[var(--success-ink)] border border-[var(--border-strong)] m-0"
+        >
+          {statusMsg}
+        </p>
+      ) : null}
+
+      {errorMsg ? (
+        <p
+          role="alert"
+          className="text-sm px-4 py-3 rounded-[var(--radius-md)] bg-[var(--danger-bg)] text-[var(--danger-ink)] border border-[var(--danger-border)] m-0"
+        >
+          {errorMsg}
+        </p>
+      ) : null}
+
+      <form onSubmit={handleSaveSettings} noValidate className="surface-card p-5 space-y-4">
+        <h2 className="text-base font-bold text-[var(--ink-primary)] m-0">
+          Profil dan Target
+        </h2>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label
+              htmlFor="profile-name"
+              className="block text-sm font-semibold text-[var(--ink-primary)] mb-1"
+            >
+              Nama panggilan
+            </label>
+            <input
+              id="profile-name"
+              type="text"
+              maxLength={40}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="field-input"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="profile-purpose"
+              className="block text-sm font-semibold text-[var(--ink-primary)] mb-1"
+            >
+              Tujuan membaca
+            </label>
+            <select
+              id="profile-purpose"
+              value={purpose}
+              onChange={(e) => setPurpose(e.target.value as UserPurpose)}
+              className="field-input"
+            >
+              {PURPOSE_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="sm:max-w-xs">
+          <label
+            htmlFor="profile-goal"
+            className="block text-sm font-semibold text-[var(--ink-primary)] mb-1"
+          >
+            Target buku tahun {currentYear} (opsional)
+          </label>
+          <input
+            id="profile-goal"
+            type="number"
+            min={1}
+            max={9999}
+            inputMode="numeric"
+            value={goalInput}
+            onChange={(e) => setGoalInput(e.target.value)}
+            placeholder="Contoh: 24"
+            className="field-input"
+          />
+        </div>
+
+        <div>
+          <button type="submit" disabled={savingProfile} className="btn-primary">
+            {savingProfile ? 'Menyimpan...' : 'Simpan Pengaturan'}
+          </button>
+        </div>
+      </form>
+
+      <div className="surface-card p-5 space-y-4">
+        <h2 className="text-base font-bold text-[var(--ink-primary)] m-0">
+          Ekspor dan Impor Data
+        </h2>
+
+        <div className="flex flex-wrap gap-2.5">
+          <button
+            type="button"
+            onClick={() => void handleExportJson()}
+            disabled={exportingJson}
+            className="btn-secondary"
+          >
+            <Download size={16} aria-hidden="true" />
+            <span>{exportingJson ? 'Menyiapkan JSON...' : 'Ekspor JSON'}</span>
+          </button>
+
+          <label className="btn-secondary cursor-pointer">
+            <Upload size={16} aria-hidden="true" />
+            <span>Impor JSON</span>
+            <input
+              type="file"
+              accept=".json,application/json"
+              onChange={handleSelectJsonImport}
+              className="sr-only"
+            />
+          </label>
+
+          <button
+            type="button"
+            onClick={() => void handleExportExcel()}
+            disabled={exportingExcel}
+            className="btn-secondary"
+          >
+            <FileSpreadsheet size={16} aria-hidden="true" />
+            <span>
+              {exportingExcel ? 'Membuat Excel...' : 'Ekspor Excel (.xlsx)'}
+            </span>
+          </button>
+        </div>
+
+        <div className="p-3.5 rounded-[var(--radius-md)] bg-[var(--surface-subtle)] border border-[var(--border-subtle)] space-y-2 text-xs text-[var(--ink-secondary)]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-semibold text-[var(--ink-primary)]">
+              Status penyimpanan persisten:{' '}
+              {storagePersisted === null
+                ? 'Memeriksa...'
+                : storagePersisted
+                  ? 'Aktif'
+                  : 'Belum aktif'}
+            </span>
+            {storagePersisted === false ? (
+              <button
+                type="button"
+                onClick={() => void handleRequestPersist()}
+                className="btn-secondary text-xs min-h-[36px] px-3"
+              >
+                Aktifkan
+              </button>
+            ) : null}
+          </div>
+          <p className="m-0 leading-relaxed">
+            Seluruh data disimpan secara lokal di IndexedDB perangkat ini tanpa server. Lakukan ekspor cadangan JSON secara berkala agar data tetap aman jika penyimpanan peramban dibersihkan (terutama pada Safari iOS jika aplikasi jarang dibuka).
+          </p>
+        </div>
+      </div>
+
+      {!standalone ? (
+        <div className="surface-card p-5 space-y-3">
+          <div className="flex items-center gap-2">
+            <Smartphone size={18} aria-hidden="true" />
+            <h2 className="text-base font-bold text-[var(--ink-primary)] m-0">
+              Pasang Aplikasi
+            </h2>
+          </div>
+
+          {hasInstallPrompt ? (
+            <div className="space-y-2.5">
+              <p className="text-sm text-[var(--ink-secondary)] m-0">
+                Pasang bookqu di perangkat agar terbuka langsung dari layar utama dan tetap berjalan offline.
+              </p>
+              <button
+                type="button"
+                onClick={() => void handleInstallApp()}
+                className="btn-primary"
+              >
+                Pasang bookqu
+              </button>
+            </div>
+          ) : isIos ? (
+            <p className="text-sm text-[var(--ink-secondary)] m-0 leading-relaxed">
+              Untuk memasang di iPhone atau iPad: ketuk tombol <strong>Bagikan</strong> pada bilah Safari, lalu pilih <strong>Tambah ke Layar Utama</strong>.
+            </p>
+          ) : (
+            <p className="text-sm text-[var(--ink-secondary)] m-0">
+              Buka menu peramban lalu pilih opsi pasang atau tambahkan ke layar utama bila tersedia.
+            </p>
+          )}
+        </div>
+      ) : null}
+
+      <div className="surface-card p-5 space-y-3 border-[var(--danger-border)]">
+        <h2 className="text-base font-bold text-[var(--ink-primary)] m-0">
+          Reset Data
+        </h2>
+        <p className="text-sm text-[var(--ink-secondary)] m-0">
+          Menghapus seluruh buku, sampul, riwayat progres, catatan, dan pengaturan profil dari perangkat ini.
+        </p>
+        <div>
+          <button
+            type="button"
+            onClick={() => {
+              setResetPhrase('');
+              setResetModalOpen(true);
+            }}
+            className="btn-danger"
+          >
+            <Trash2 size={16} aria-hidden="true" />
+            <span>Reset Semua Data</span>
+          </button>
+        </div>
+      </div>
+
+      <footer className="text-xs text-[var(--ink-muted)] pt-1">
+        bookqu versi {APP_VERSION}
+      </footer>
+
+      <Modal
+        open={Boolean(pendingImport)}
+        title="Pilih Mode Impor JSON"
+        onClose={() => {
+          if (!importing) setPendingImport(null);
+        }}
+        maxWidthClass="max-w-md"
+      >
+        {pendingImport ? (
+          <div className="space-y-4">
+            <p className="text-sm text-[var(--ink-secondary)] m-0 leading-relaxed">
+              Ditemukan <strong>{pendingImport.books.length}</strong> buku,{' '}
+              <strong>{pendingImport.progressLogs.length}</strong> log progres, dan{' '}
+              <strong>{pendingImport.notes.length}</strong> catatan di dalam berkas.
+            </p>
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                disabled={importing}
+                onClick={() => void handleRunImport('merge')}
+                className="btn-primary w-full"
+              >
+                {importing ? 'Memproses...' : 'Gabungkan dengan data saat ini'}
+              </button>
+              <button
+                type="button"
+                disabled={importing}
+                onClick={() => void handleRunImport('replace')}
+                className="btn-danger w-full"
+              >
+                {importing ? 'Memproses...' : 'Timpa seluruh data saat ini'}
+              </button>
+              <button
+                type="button"
+                disabled={importing}
+                onClick={() => setPendingImport(null)}
+                className="btn-secondary w-full"
+              >
+                Batal
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </Modal>
+
+      <Modal
+        open={resetModalOpen}
+        title="Konfirmasi Reset Data"
+        onClose={() => {
+          if (!resetting) setResetModalOpen(false);
+        }}
+        maxWidthClass="max-w-sm"
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-[var(--ink-secondary)] m-0 leading-relaxed">
+            Semua data lokal akan dihapus permanen. Ketik <strong>{RESET_CONFIRM_WORD}</strong> di bawah untuk melanjutkan.
+          </p>
+          <div>
+            <label htmlFor="reset-confirm-input" className="sr-only">
+              Ketik {RESET_CONFIRM_WORD} untuk konfirmasi
+            </label>
+            <input
+              id="reset-confirm-input"
+              type="text"
+              autoFocus
+              value={resetPhrase}
+              onChange={(e) => setResetPhrase(e.target.value)}
+              placeholder={`Ketik ${RESET_CONFIRM_WORD}`}
+              className="field-input"
+            />
+          </div>
+          <div className="flex items-center justify-end gap-2.5">
+            <button
+              type="button"
+              disabled={resetting}
+              onClick={() => setResetModalOpen(false)}
+              className="btn-secondary"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              disabled={
+                resetting ||
+                resetPhrase.trim().toUpperCase() !== RESET_CONFIRM_WORD
+              }
+              onClick={() => void handleConfirmResetAll()}
+              className="btn-danger disabled:opacity-45 disabled:cursor-not-allowed"
+            >
+              {resetting ? 'Menghapus...' : 'Hapus Permanen'}
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </section>
+  );
+}
