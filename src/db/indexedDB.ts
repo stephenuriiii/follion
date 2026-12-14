@@ -7,6 +7,7 @@ import type {
   SettingKey,
   SettingRecord,
   SettingsMap,
+  UserAvatar,
   UserProfile,
   YearlyGoal,
 } from '../types';
@@ -416,6 +417,21 @@ export async function saveProfile(profile: UserProfile): Promise<void> {
   return setSetting('profile', profile);
 }
 
+export async function getAvatar(): Promise<UserAvatar | undefined> {
+  return getSetting('avatar');
+}
+
+export async function saveAvatar(avatar: UserAvatar): Promise<void> {
+  return setSetting('avatar', avatar);
+}
+
+export async function deleteAvatar(): Promise<void> {
+  const db = await openDatabase();
+  const tx = db.transaction(STORES.settings, 'readwrite');
+  tx.objectStore(STORES.settings).delete('avatar');
+  await txDone(tx, 'menghapus foto profil');
+}
+
 export async function getYearlyGoal(): Promise<YearlyGoal | undefined> {
   return getSetting('yearlyGoal');
 }
@@ -433,6 +449,50 @@ export async function getAllCovers(): Promise<BookCover[]> {
   );
 }
 
+export interface DashboardRawData {
+  books: Book[];
+  progressLogs: ProgressLog[];
+  notes: BookNote[];
+  yearlyGoal: YearlyGoal | null;
+}
+
+/**
+ * Membaca seluruh data dashboard (books, progressLogs, notes, yearlyGoal)
+ * dalam satu transaksi readonly tanpa kueri per buku.
+ */
+export async function getDashboardData(): Promise<DashboardRawData> {
+  const db = await openDatabase();
+  const tx = db.transaction(
+    [STORES.books, STORES.progressLogs, STORES.notes, STORES.settings],
+    'readonly'
+  );
+  const [books, progressLogs, notes, goalRecord] = await Promise.all([
+    reqToPromise<Book[]>(
+      tx.objectStore(STORES.books).getAll(),
+      'membaca daftar buku dashboard'
+    ),
+    reqToPromise<ProgressLog[]>(
+      tx.objectStore(STORES.progressLogs).getAll(),
+      'membaca log progres dashboard'
+    ),
+    reqToPromise<BookNote[]>(
+      tx.objectStore(STORES.notes).getAll(),
+      'membaca catatan dashboard'
+    ),
+    reqToPromise<SettingRecord<'yearlyGoal'> | undefined>(
+      tx.objectStore(STORES.settings).get('yearlyGoal'),
+      'membaca target tahunan dashboard'
+    ),
+  ]);
+
+  return {
+    books: books.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
+    progressLogs,
+    notes: notes.sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+    yearlyGoal: goalRecord?.value ?? null,
+  };
+}
+
 export interface BackupImportPayload {
   books: Book[];
   covers: BookCover[];
@@ -440,6 +500,7 @@ export interface BackupImportPayload {
   notes: BookNote[];
   yearlyGoal?: YearlyGoal;
   profile?: UserProfile;
+  avatar?: UserAvatar | null;
 }
 
 /**
@@ -492,6 +553,28 @@ export async function importBackupAtomic(
       key: 'profile',
       value: payload.profile,
     } satisfies SettingRecord<'profile'>);
+  }
+
+  if (mode === 'replace') {
+    if (payload.avatar) {
+      settingStore.put({
+        key: 'avatar',
+        value: payload.avatar,
+      } satisfies SettingRecord<'avatar'>);
+    } else {
+      settingStore.delete('avatar');
+    }
+  } else if (payload.avatar) {
+    const existingAvatar = await reqToPromise<SettingRecord<'avatar'> | undefined>(
+      settingStore.get('avatar'),
+      'memeriksa foto profil'
+    );
+    if (!existingAvatar?.value?.blob) {
+      settingStore.put({
+        key: 'avatar',
+        value: payload.avatar,
+      } satisfies SettingRecord<'avatar'>);
+    }
   }
 
   await txDone(tx, 'mengimpor cadangan data');

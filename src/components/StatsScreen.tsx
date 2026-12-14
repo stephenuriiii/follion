@@ -7,16 +7,15 @@ import {
   getAllProgressLogs,
   getYearlyGoal,
 } from '../db/indexedDB';
-import { aggregatePagesReadByDate, STATUS_LABELS } from '../utils/bookHelpers';
-import { daysAgo, formatDateId, today } from '../utils/dateHelpers';
+import { computeStatsSummary, STATUS_LABELS } from '../utils/bookHelpers';
+import { formatDateId, today } from '../utils/dateHelpers';
 import { navigate } from '../utils/router';
-import { calculateReadingStreak } from '../utils/streakLogic';
 
-const STATUS_ITEMS: readonly { status: BookStatus; colorVar: string }[] = [
-  { status: 'want', colorVar: 'var(--status-want)' },
-  { status: 'reading', colorVar: 'var(--status-reading)' },
-  { status: 'paused', colorVar: 'var(--status-paused)' },
-  { status: 'read', colorVar: 'var(--status-read)' },
+const STATUS_ITEMS: readonly { status: BookStatus; cardClass: string }[] = [
+  { status: 'want', cardClass: 'bg-[var(--beige)] text-[var(--ink)] border-transparent' },
+  { status: 'reading', cardClass: 'bg-[var(--terracotta)] text-[var(--ink)] border-transparent' },
+  { status: 'paused', cardClass: 'bg-transparent text-[var(--ink)] border-[var(--ink)]' },
+  { status: 'read', cardClass: 'bg-[var(--ink)] text-[var(--cream)] border-[var(--ink)]' },
 ];
 
 export function StatsScreen() {
@@ -68,188 +67,106 @@ export function StatsScreen() {
     };
   }, []);
 
-  const summary = useMemo(() => {
-    const todayDate = today();
-    const currentYear = Number(todayDate.slice(0, 4));
-    const yearPrefix = `${currentYear}-`;
-
-    const finishedThisYear = books.filter((b) => {
-      if (b.status !== 'read') return false;
-      if (b.finishedAt) return b.finishedAt.startsWith(yearPrefix);
-      return b.updatedAt.startsWith(yearPrefix);
-    }).length;
-
-    const activeGoalTarget =
-      yearlyGoal && yearlyGoal.year === currentYear ? yearlyGoal.target : null;
-
-    const goalPercent =
-      activeGoalTarget && activeGoalTarget > 0
-        ? Math.min(100, Math.round((finishedThisYear / activeGoalTarget) * 100))
-        : null;
-
-    const pagesByDate = aggregatePagesReadByDate(logs);
-    let pagesLast30 = 0;
-    for (let i = 0; i < 30; i += 1) {
-      const d = daysAgo(i, todayDate);
-      pagesLast30 += pagesByDate[d] ?? 0;
-    }
-
-    const streak = calculateReadingStreak(logs, todayDate);
-
-    const statusCounts: Record<BookStatus, number> = {
-      want: 0,
-      reading: 0,
-      paused: 0,
-      read: 0,
-    };
-    for (const b of books) {
-      statusCounts[b.status] += 1;
-    }
-
-    // 12 minggu terakhir (masing-masing 7 hari lokal, berakhir hari ini)
-    const weeklyBars: Array<{
-      index: number;
-      startDate: string;
-      endDate: string;
-      label: string;
-      pages: number;
-    }> = [];
-
-    for (let w = 11; w >= 0; w -= 1) {
-      const endOffset = w * 7;
-      const startOffset = endOffset + 6;
-      const startDate = daysAgo(startOffset, todayDate);
-      const endDate = daysAgo(endOffset, todayDate);
-      let pages = 0;
-      for (let d = endOffset; d <= startOffset; d += 1) {
-        const ymd = daysAgo(d, todayDate);
-        pages += pagesByDate[ymd] ?? 0;
-      }
-      const shortParts = startDate.split('-');
-      const shortLabel = `${shortParts[2]}/${shortParts[1]}`;
-      weeklyBars.push({
-        index: 12 - w,
-        startDate,
-        endDate,
-        label: shortLabel,
-        pages,
-      });
-    }
-
-    const maxWeeklyPages = Math.max(1, ...weeklyBars.map((b) => b.pages));
-
-    return {
-      currentYear,
-      finishedThisYear,
-      activeGoalTarget,
-      goalPercent,
-      pagesLast30,
-      streak,
-      statusCounts,
-      weeklyBars,
-      maxWeeklyPages,
-    };
-  }, [books, logs, yearlyGoal]);
+  const summary = useMemo(
+    () => computeStatsSummary(books, logs, yearlyGoal, today()),
+    [books, logs, yearlyGoal]
+  );
 
   return (
-    <section ref={containerRef} className="space-y-5">
+    <section ref={containerRef} className="space-y-8 lg:space-y-10">
       <header>
-        <h1 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] m-0">
+        <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ink)] m-0">
           Statistik
         </h1>
-        <p className="text-sm text-[var(--ink-secondary)] m-0 mt-0.5">
+        <p className="text-sm text-[var(--ink-70)] m-0 mt-1">
           Ringkasan aktivitas membaca berdasarkan catatan lokalmu.
         </p>
       </header>
 
       {errorMsg ? (
-        <p
-          role="alert"
-          className="text-sm px-4 py-3 rounded-[var(--radius-md)] bg-[var(--danger-bg)] text-[var(--danger-ink)] border border-[var(--danger-border)] m-0"
-        >
+        <p role="alert" className="alert-banner-terracotta m-0 font-semibold">
           {errorMsg}
         </p>
       ) : null}
 
       {loading ? (
-        <p className="text-sm text-[var(--ink-secondary)] py-4 m-0">
+        <p className="text-sm text-[var(--ink-70)] py-4 m-0">
           Menghitung statistik...
         </p>
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <div className="surface-card p-4 space-y-2">
-              <span className="text-xs font-semibold text-[var(--ink-muted)]">
-                Selesai tahun {summary.currentYear}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-5">
+            <div className="surface-card p-5 space-y-2">
+              <span className="text-xs font-semibold text-[var(--ink-70)]">
+                Selesai tahun {summary.goalSummary.year}
               </span>
-              <div className="text-2xl font-bold text-[var(--ink-primary)]">
-                {summary.activeGoalTarget !== null
-                  ? `${summary.finishedThisYear} / ${summary.activeGoalTarget} buku`
-                  : `${summary.finishedThisYear} buku`}
+              <div className="text-2xl font-bold text-[var(--terracotta)] tabular-nums">
+                {summary.goalSummary.target !== null
+                  ? `${summary.goalSummary.finishedThisYear} / ${summary.goalSummary.target} buku`
+                  : `${summary.goalSummary.finishedThisYear} buku`}
               </div>
-              {summary.goalPercent !== null ? (
-                <div className="space-y-1">
-                  <div className="w-full h-2 rounded-[var(--radius-full)] bg-[var(--surface-subtle)] border border-[var(--border-subtle)] overflow-hidden">
+              {summary.goalSummary.percent !== null ? (
+                <div className="space-y-1.5">
+                  <div className="w-full h-2 rounded-[var(--radius-full)] bg-[var(--beige)] overflow-hidden">
                     <div
-                      className="h-full bg-[var(--ink-primary)]"
-                      style={{ width: `${summary.goalPercent}%` }}
+                      className="h-full bg-[var(--ink)]"
+                      style={{ width: `${summary.goalSummary.percent}%` }}
                     />
                   </div>
-                  <span className="block text-xs font-semibold text-[var(--ink-secondary)]">
-                    {summary.goalPercent}% dari target tahunan
+                  <span className="block text-xs font-semibold text-[var(--ink-70)] tabular-nums">
+                    {summary.goalSummary.percent}% dari target tahunan ({summary.goalSummary.statusLabel})
                   </span>
                 </div>
               ) : (
                 <button
                   type="button"
                   onClick={() => navigate('/profile')}
-                  className="text-xs font-semibold text-[var(--ink-primary)] underline bg-transparent border-0 p-0 cursor-pointer"
+                  className="min-h-[44px] inline-flex items-center text-xs font-semibold text-[var(--ink)] underline bg-transparent border-0 p-0 cursor-pointer"
                 >
                   Atur target tahunan di Profil
                 </button>
               )}
             </div>
 
-            <div className="surface-card p-4 space-y-1.5">
-              <span className="text-xs font-semibold text-[var(--ink-muted)]">
+            <div className="surface-card p-5 space-y-2">
+              <span className="text-xs font-semibold text-[var(--ink-70)]">
                 Halaman 30 hari terakhir
               </span>
-              <div className="text-2xl font-bold text-[var(--ink-primary)]">
+              <div className="text-2xl font-bold text-[var(--ink)] tabular-nums">
                 {summary.pagesLast30.toLocaleString('id-ID')} hal.
               </div>
-              <p className="text-xs text-[var(--ink-secondary)] m-0">
+              <p className="text-xs text-[var(--ink-70)] m-0 tabular-nums">
                 Rata-rata {(summary.pagesLast30 / 30).toFixed(1)} halaman per hari
               </p>
             </div>
 
-            <div className="surface-card p-4 space-y-1.5">
-              <span className="text-xs font-semibold text-[var(--ink-muted)]">
+            <div className="surface-card p-5 space-y-2">
+              <span className="text-xs font-semibold text-[var(--ink-70)]">
                 Streak membaca
               </span>
-              <div className="text-2xl font-bold text-[var(--ink-primary)]">
+              <div className="text-2xl font-bold text-[var(--terracotta)] tabular-nums">
                 {summary.streak.currentStreak} hari
               </div>
-              <p className="text-xs text-[var(--ink-secondary)] m-0">
+              <p className="text-xs text-[var(--ink-70)] m-0 tabular-nums">
                 Rekor terpanjang: {summary.streak.longestStreak} hari ({summary.streak.totalActiveDays} hari aktif)
               </p>
             </div>
           </div>
 
-          <div className="surface-card p-5 space-y-3">
-            <h2 className="text-base font-bold text-[var(--ink-primary)] m-0">
+          <div className="surface-card p-5 sm:p-6 space-y-4">
+            <h2 className="font-serif text-base font-bold text-[var(--ink)] m-0">
               Jumlah Buku per Status
             </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {STATUS_ITEMS.map(({ status, colorVar }) => (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+              {STATUS_ITEMS.map(({ status, cardClass }) => (
                 <div
                   key={status}
-                  style={{ backgroundColor: colorVar }}
-                  className="p-3.5 rounded-[var(--radius-md)] border border-[var(--border-strong)] space-y-1"
+                  className={`p-4 rounded-[var(--radius-md)] border space-y-1 ${cardClass}`}
                 >
-                  <span className="block text-xs font-semibold text-[var(--ink-primary)]">
+                  <span className="block text-xs font-semibold">
                     {STATUS_LABELS[status]}
                   </span>
-                  <span className="block text-xl font-bold text-[var(--ink-primary)]">
+                  <span className="block text-2xl font-bold tabular-nums">
                     {summary.statusCounts[status]}
                   </span>
                 </div>
@@ -257,12 +174,12 @@ export function StatsScreen() {
             </div>
           </div>
 
-          <div className="surface-card p-5 space-y-4">
+          <div className="surface-card p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-[var(--ink-primary)] m-0">
+              <h2 className="font-serif text-base font-bold text-[var(--ink)] m-0">
                 Halaman Dibaca per Minggu (12 Minggu Terakhir)
               </h2>
-              <span className="text-xs text-[var(--ink-secondary)]">
+              <span className="text-xs text-[var(--ink-70)]">
                 Label angka ditampilkan di setiap batang
               </span>
             </div>
@@ -279,7 +196,7 @@ export function StatsScreen() {
                   y1="180"
                   x2="584"
                   y2="180"
-                  stroke="var(--border-strong)"
+                  stroke="var(--ink-50)"
                   strokeWidth="1"
                 />
 
@@ -295,8 +212,8 @@ export function StatsScreen() {
                   const y = 180 - h;
                   const fill =
                     idx === summary.weeklyBars.length - 1
-                      ? 'var(--accent-primary)'
-                      : 'var(--status-reading)';
+                      ? 'var(--ink)'
+                      : 'var(--terracotta)';
 
                   return (
                     <g key={bar.startDate}>
@@ -312,14 +229,12 @@ export function StatsScreen() {
                         height={h}
                         rx="4"
                         fill={fill}
-                        stroke="var(--ink-primary)"
-                        strokeWidth="1"
                       />
                       <text
                         x={x + barWidth / 2}
                         y={y - 6}
                         textAnchor="middle"
-                        fill="var(--ink-primary)"
+                        fill="var(--ink)"
                         fontSize="11"
                         fontWeight="600"
                       >
@@ -329,7 +244,7 @@ export function StatsScreen() {
                         x={x + barWidth / 2}
                         y="200"
                         textAnchor="middle"
-                        fill="var(--ink-secondary)"
+                        fill="var(--ink-70)"
                         fontSize="10"
                       >
                         {bar.label}

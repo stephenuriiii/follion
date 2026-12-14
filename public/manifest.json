@@ -7,8 +7,8 @@
   "display": "standalone",
   "orientation": "portrait-primary",
   "lang": "id",
-  "theme_color": "#C5ADED",
-  "background_color": "#C5ADED",
+  "theme_color": "#FAF6F2",
+  "background_color": "#FAF6F2",
   "icons": [
     {
       "src": "/icons/icon-192.png",

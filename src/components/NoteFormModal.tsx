@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import type { Book, BookNote, NoteType } from '../types';
 import { DatabaseError, putNote } from '../db/indexedDB';
 import { createId } from '../utils/bookHelpers';
+import { Field, SelectField } from './FormFields';
 import { Modal } from './Modal';
 
 interface NoteFormModalProps {
@@ -118,21 +119,14 @@ export function NoteFormModal({
       onClose={onClose}
       maxWidthClass="max-w-md"
     >
-      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="space-y-5">
         {!fixedBookId ? (
-          <div>
-            <label
-              htmlFor="note-book-select"
-              className="block text-sm font-semibold text-[var(--ink-primary)] mb-1"
-            >
-              Buku
-            </label>
-            <select
+          <Field id="note-book-select" label="Buku">
+            <SelectField
               id="note-book-select"
               value={bookId}
               onChange={(e) => setBookId(e.target.value)}
               disabled={Boolean(editingNote)}
-              className="field-input"
             >
               {books.length === 0 ? (
                 <option value="">Belum ada buku</option>
@@ -142,23 +136,23 @@ export function NoteFormModal({
                   {b.title}
                 </option>
               ))}
-            </select>
-          </div>
+            </SelectField>
+          </Field>
         ) : null}
 
         <div>
-          <span className="block text-sm font-semibold text-[var(--ink-primary)] mb-1.5">
+          <span className="block text-sm font-semibold text-[var(--ink)] mb-2">
             Jenis
           </span>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
               onClick={() => setType('note')}
               aria-pressed={type === 'note'}
-              className={`min-h-[44px] rounded-[var(--radius-md)] border text-sm font-semibold cursor-pointer ${
+              className={`min-h-[44px] rounded-[var(--radius-md)] border text-sm font-semibold cursor-pointer transition-colors ${
                 type === 'note'
-                  ? 'bg-[var(--status-want)] border-[var(--ink-primary)] text-[var(--ink-primary)]'
-                  : 'bg-[var(--surface-card)] border-[var(--border-strong)] text-[var(--ink-secondary)]'
+                  ? 'bg-[var(--ink)] border-[var(--ink)] text-[var(--cream)]'
+                  : 'bg-[var(--beige)] border-transparent text-[var(--ink)]'
               }`}
             >
               Catatan
@@ -167,10 +161,10 @@ export function NoteFormModal({
               type="button"
               onClick={() => setType('quote')}
               aria-pressed={type === 'quote'}
-              className={`min-h-[44px] rounded-[var(--radius-md)] border text-sm font-semibold cursor-pointer ${
+              className={`min-h-[44px] rounded-[var(--radius-md)] border text-sm font-semibold cursor-pointer transition-colors ${
                 type === 'quote'
-                  ? 'bg-[var(--status-reading)] border-[var(--ink-primary)] text-[var(--ink-primary)]'
-                  : 'bg-[var(--surface-card)] border-[var(--border-strong)] text-[var(--ink-secondary)]'
+                  ? 'bg-[var(--ink)] border-[var(--ink)] text-[var(--cream)]'
+                  : 'bg-[var(--beige)] border-transparent text-[var(--ink)]'
               }`}
             >
               Kutipan
@@ -178,13 +172,11 @@ export function NoteFormModal({
           </div>
         </div>
 
-        <div>
-          <label
-            htmlFor="note-text"
-            className="block text-sm font-semibold text-[var(--ink-primary)] mb-1"
-          >
-            {type === 'quote' ? 'Isi kutipan *' : 'Isi catatan *'}
-          </label>
+        <Field
+          id="note-text"
+          label={type === 'quote' ? 'Isi kutipan' : 'Isi catatan'}
+          required
+        >
           <textarea
             id="note-text"
             rows={4}
@@ -200,18 +192,12 @@ export function NoteFormModal({
                 ? 'Tulis kalimat yang ingin disimpan...'
                 : 'Tulis pemikiran atau ringkasan...'
             }
-            className="field-input py-2.5"
+            className="field-input py-3"
           />
-        </div>
+        </Field>
 
-        <div className="grid grid-cols-2 gap-3 items-end">
-          <div>
-            <label
-              htmlFor="note-page"
-              className="block text-sm font-semibold text-[var(--ink-primary)] mb-1"
-            >
-              Halaman (opsional)
-            </label>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 items-end">
+          <Field id="note-page" label="Halaman (opsional)">
             <input
               id="note-page"
               type="number"
@@ -221,31 +207,28 @@ export function NoteFormModal({
               value={pageInput}
               onChange={(e) => setPageInput(e.target.value)}
               placeholder="Contoh: 42"
-              className="field-input"
+              className="field-input tabular-nums"
             />
-          </div>
+          </Field>
 
-          <label className="min-h-[44px] flex items-center gap-2.5 px-3 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface-card)] cursor-pointer text-sm font-semibold">
+          <label className="min-h-[48px] flex items-center gap-3 px-4 rounded-[var(--radius-md)] border border-[var(--ink-50)] bg-[var(--cream)] cursor-pointer text-sm font-semibold text-[var(--ink)]">
             <input
               type="checkbox"
               checked={favorite}
               onChange={(e) => setFavorite(e.target.checked)}
-              className="w-4 h-4 accent-[var(--ink-primary)]"
+              className="w-4 h-4 accent-[var(--ink)]"
             />
             <span>Favorit</span>
           </label>
         </div>
 
         {errorMsg ? (
-          <p
-            role="alert"
-            className="text-sm px-3 py-2 rounded-[var(--radius-sm)] bg-[var(--danger-bg)] text-[var(--danger-ink)] border border-[var(--danger-border)] m-0"
-          >
+          <p role="alert" className="alert-banner-terracotta m-0 font-semibold">
             {errorMsg}
           </p>
         ) : null}
 
-        <div className="flex items-center justify-end gap-2.5 pt-2">
+        <div className="flex items-center justify-end gap-3 pt-3">
           <button
             type="button"
             onClick={onClose}

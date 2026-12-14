@@ -101,7 +101,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2B2840]/45"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--ink-50)]"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -114,12 +114,12 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`w-full ${maxWidthClass} max-h-[90dvh] overflow-y-auto bg-[var(--surface-card)] border border-[var(--border-strong)] rounded-[var(--radius-lg)] shadow-[var(--shadow-md)] p-5 focus:outline-none`}
+        className={`w-full ${maxWidthClass} max-h-[90dvh] overflow-y-auto bg-[var(--cream)] border border-[var(--beige)] rounded-[var(--radius-lg)] p-6 focus:outline-none`}
       >
         <div className="flex items-center justify-between gap-3 mb-4">
           <h2
             id={titleId}
-            className="text-lg font-bold text-[var(--ink-primary)] m-0"
+            className="font-serif text-lg font-bold text-[var(--ink)] m-0"
           >
             {title}
           </h2>
@@ -127,9 +127,9 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Tutup dialog"
-            className="touch-target inline-flex items-center justify-center rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+            className="touch-target inline-flex items-center justify-center rounded-[var(--radius-md)] border border-[var(--beige)] bg-[var(--cream)] text-[var(--ink)] hover:bg-[var(--beige)] cursor-pointer"
           >
-            <X size={20} aria-hidden="true" />
+            <X size={20} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
         {children}

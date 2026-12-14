@@ -1,25 +1,25 @@
 # bookqu
 
-Aplikasi catatan dan jurnal membaca pribadi berbasis PWA yang ringan dan berjalan offline.
+Aplikasi katalog dan jurnal membaca pribadi berbasis PWA yang ringan dan berjalan offline.
 
 ## Fitur Utama
 
-- Katalog buku dengan pencarian (tidak peka huruf besar/kecil dan aksen), filter status (Want to Read, Reading, Paused, Read), pengurutan, dan sampul gambar terkompresi atau placeholder inisial warna palet.
-- Tambah dan ubah buku beserta info tambahan (penerbit, tahun, ISBN, sinopsis, tanggal mulai/selesai, dan rating).
-- Detail buku dengan kontrol status berbasis aturan transisi, pencatatan progres mode halaman atau persen, koreksi mundur, serta penghapusan atomik.
-- Catatan dan kutipan per buku dengan referensi halaman, penanda favorit, dan tombol salin kutipan.
-- Jurnal membaca yang menggabungkan catatan, kutipan, dan opsi entri progres dari seluruh buku dalam satu linimasa.
-- Statistik bacaan: buku selesai tahun ini dibanding target tahunan, halaman dibaca 30 hari terakhir, streak harian, jumlah per status, dan grafik batang mingguan 12 minggu.
-- Pengaturan profil, target tahunan, ekspor/impor cadangan JSON (gabung atau timpa), ekspor Excel (.xlsx) berisi sheet buku, riwayat progres, dan catatan, status penyimpanan persisten, tombol pasang PWA, serta reset data.
+- **Beranda (Dashboard)**: ringkasan personal sesuai waktu lokal, kartu buku yang sedang dibaca dengan cincin progres dan perkiraan selesai, aksi cepat tambah buku dan tulis catatan, target tahunan, streak harian, grafik membaca minggu ini, kutipan hari ini, antrean baca, buku terakhir selesai, dan aktivitas terbaru.
+- **Katalog Buku**: pencarian (tidak peka huruf besar/kecil dan aksen), filter status (`Want to Read`, `Reading`, `Paused`, `Read`), pengurutan, dan sampul gambar terkompresi atau placeholder inisial warna palet.
+- **Tambah & Ubah Buku**: info tambahan lipat (penerbit, tahun, ISBN), sinopsis, tanggal mulai/selesai, dan rating.
+- **Detail Buku**: kontrol status berbasis aturan transisi, pencatatan progres mode halaman atau persen, koreksi mundur, tab riwayat progres dan catatan, serta penghapusan atomik.
+- **Catatan & Kutipan**: referensi halaman, penanda favorit, salin kutipan, serta layar Jurnal Membaca untuk seluruh buku.
+- **Statistik**: buku selesai tahun ini dibanding target tahunan, halaman dibaca 30 hari terakhir, streak harian, jumlah per status, dan grafik batang mingguan 12 minggu.
+- **Profil & Cadangan**: foto profil lokal (otomatis dipotong persegi dan dikompres dengan orientasi EXIF), edit nama/tujuan/target tahunan, ekspor/impor cadangan JSON (gabung atau timpa), ekspor Excel (`.xlsx`) berisi 3 sheet, status penyimpanan persisten, pasang PWA, dan reset data.
 
 ## Teknologi
 
 - React 19 dan TypeScript
 - Vite 6 dan Tailwind CSS v4
 - IndexedDB untuk penyimpanan lokal
-- GSAP 3 untuk transisi splash, layar, dan modal
+- GSAP 3 untuk transisi dan animasi dashboard (menghormati `prefers-reduced-motion`)
 - Lucide React untuk ikon
-- SheetJS (xlsx) yang dimuat dinamis hanya saat ekspor Excel
+- SheetJS (`xlsx`) yang dimuat dinamis hanya saat ekspor Excel
 
 ## Menjalankan Secara Lokal
 
@@ -37,4 +37,4 @@ npm run preview
 
 ## Penyimpanan Data
 
-Seluruh data buku, sampul, log progres, catatan, dan profil disimpan secara lokal di perangkat pengguna melalui IndexedDB tanpa server eksternal.
+Seluruh data buku, sampul, log progres, catatan, foto profil, dan pengaturan disimpan secara lokal di perangkat pengguna melalui IndexedDB tanpa server eksternal.

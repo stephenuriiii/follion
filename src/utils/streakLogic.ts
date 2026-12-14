@@ -65,3 +65,11 @@ export function calculateReadingStreak(
     loggedToday,
   };
 }
+
+export type StreakStatusLabel = 'Aktif' | 'Catat hari ini' | 'Belum ada';
+
+/** Mengembalikan label status streak untuk ringkasan dashboard. */
+export function getStreakStatusLabel(streak: StreakSummary): StreakStatusLabel {
+  if (streak.currentStreak <= 0) return 'Belum ada';
+  return streak.loggedToday ? 'Aktif' : 'Catat hari ini';
+}

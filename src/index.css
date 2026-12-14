@@ -1,72 +1,57 @@
 @import "tailwindcss";
 
-:root {
-  /* Palet pastel utama dari pengguna */
-  --pastel-lavender: #C5ADED;
-  --pastel-pink: #FBABEB;
-  --pastel-rose: #FFC8DD;
-  --pastel-sky: #BCE0FF;
-  --pastel-blue: #A2D2FF;
+@theme {
+  --color-ink: #1F1A1A;
+  --color-terracotta: #C86D51;
+  --color-beige: #E5D3C5;
+  --color-beige-pressed: #D6C1B0;
+  --color-cream: #FAF6F2;
 
-  /* Tinta & permukaan (kontras minimal WCAG AA, tanpa teks putih di atas pastel) */
-  --ink-primary: #2B2840;
-  --ink-secondary: #585370;
-  --ink-muted: #6C6684;
-
-  --surface-app: #FAF8F6;
-  --surface-card: #FFFFFF;
-  --surface-subtle: #F3EFF7;
-  --surface-input: #FFFFFF;
-
-  --border-subtle: #E5DFEE;
-  --border-strong: #CBC2DA;
-
-  /* Peran status (selalu dipasangkan dengan label teks) */
-  --status-want: #BCE0FF;
-  --status-reading: #C5ADED;
-  --status-paused: #FFC8DD;
-  --status-read: #A2D2FF;
-
-  /* Aksen kontrol utama */
-  --accent-primary: #FBABEB;
-  --accent-primary-hover: #F594E2;
-  --accent-secondary: #C5ADED;
-  --theme-bg: #C5ADED;
-
-  /* Status semantik */
-  --danger-bg: #FFD6DD;
-  --danger-border: #E89AA8;
-  --danger-ink: #6E1C2C;
-  --success-bg: #DDF3E8;
-  --success-ink: #1C4D34;
-  --warning-bg: #FFF0CC;
-  --warning-ink: #5A4108;
-
-  /* Tipografi */
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: Georgia, "Times New Roman", Times, serif;
+}
 
-  /* Token jarak, radius, dan bayangan */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.25rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
+:root {
+  --ink: #1F1A1A;
+  --ink-70: rgba(31, 26, 26, 0.7);
+  --ink-65: rgba(31, 26, 26, 0.65);
+  --ink-50: rgba(31, 26, 26, 0.5);
+  --ink-15: rgba(31, 26, 26, 0.15);
+  --ink-08: rgba(31, 26, 26, 0.08);
+
+  --terracotta: #C86D51;
+  --beige: #E5D3C5;
+  --beige-pressed: #D6C1B0;
+  --cream: #FAF6F2;
+  --cream-20: rgba(250, 246, 242, 0.2);
+  --cream-75: rgba(250, 246, 242, 0.75);
 
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
+  --radius-hero: 16px;
   --radius-full: 9999px;
 
-  --shadow-sm: 0 1px 2px rgba(43, 40, 64, 0.06);
-  --shadow-md: 0 4px 12px rgba(43, 40, 64, 0.09);
+  --field-x: 16px;
+  --icon-md: 18px;
 
-  /* Tata letak */
   --nav-height: 64px;
-  --rail-width: 220px;
-  --content-max: 960px;
+  --rail-width: 224px;
+  --content-max: 1100px;
   --touch-min: 44px;
+  --page-x: 20px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --page-x: 32px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --page-x: 40px;
+  }
 }
 
 *,
@@ -77,24 +62,27 @@
 
 html {
   font-family: var(--font-sans);
-  color: var(--ink-primary);
-  background-color: var(--surface-app);
+  color: var(--ink);
+  background-color: var(--cream);
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
   min-height: 100dvh;
-  background-color: var(--surface-app);
-  color: var(--ink-primary);
+  background-color: var(--cream);
+  color: var(--ink);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Fokus keyboard jelas untuk aksesibilitas */
 :focus-visible {
-  outline: 2px solid var(--ink-primary);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
+}
+
+[data-surface="ink"] :focus-visible {
+  outline-color: var(--cream);
 }
 
 button,
@@ -106,7 +94,6 @@ textarea {
   color: inherit;
 }
 
-/* Target sentuh minimal 44px untuk kontrol interaktif */
 .touch-target {
   min-height: var(--touch-min);
   min-width: var(--touch-min);
@@ -116,20 +103,20 @@ textarea {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  min-height: var(--touch-min);
-  padding: 0 var(--space-4);
-  background-color: var(--accent-primary);
-  color: var(--ink-primary);
-  border: 1px solid var(--border-strong);
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  background-color: var(--ink);
+  color: var(--cream);
+  border: 1px solid var(--ink);
   border-radius: var(--radius-md);
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 150ms ease, transform 100ms ease;
+  transition: opacity 150ms ease, transform 100ms ease;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: var(--accent-primary-hover);
+  opacity: 0.9;
 }
 
 .btn-primary:active:not(:disabled) {
@@ -137,7 +124,7 @@ textarea {
 }
 
 .btn-primary:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
@@ -145,56 +132,263 @@ textarea {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  min-height: var(--touch-min);
-  padding: 0 var(--space-4);
-  background-color: var(--surface-card);
-  color: var(--ink-primary);
-  border: 1px solid var(--border-strong);
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  background-color: var(--beige);
+  color: var(--ink);
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 150ms ease;
+  transition: background-color 150ms ease, transform 100ms ease;
 }
 
-.btn-secondary:hover:not(:disabled) {
-  background-color: var(--surface-subtle);
+.btn-secondary:hover:not(:disabled),
+.btn-secondary:active:not(:disabled) {
+  background-color: var(--beige-pressed);
+}
+
+.btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .btn-danger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  min-height: var(--touch-min);
-  padding: 0 var(--space-4);
-  background-color: var(--danger-bg);
-  color: var(--danger-ink);
-  border: 1px solid var(--danger-border);
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  background-color: var(--terracotta);
+  color: var(--ink);
+  border: 1px solid var(--ink);
   border-radius: var(--radius-md);
   font-weight: 600;
   cursor: pointer;
+  transition: opacity 150ms ease;
+}
+
+.btn-danger:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.btn-danger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  background-color: transparent;
+  color: var(--ink);
+  border: 1px solid var(--ink-50);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.btn-outline:hover:not(:disabled),
+.btn-outline:active:not(:disabled) {
+  background-color: var(--beige);
 }
 
 .surface-card {
-  background-color: var(--surface-card);
-  border: 1px solid var(--border-subtle);
+  background-color: var(--cream);
+  border: 1px solid var(--beige);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+}
+
+.alert-banner {
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--ink);
+  background-color: var(--beige);
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+
+.alert-banner-terracotta {
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--ink);
+  background-color: var(--terracotta);
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+
+.field {
+  position: relative;
 }
 
 .field-input {
   width: 100%;
-  min-height: var(--touch-min);
-  padding: var(--space-2) var(--space-3);
-  background-color: var(--surface-input);
-  color: var(--ink-primary);
-  border: 1px solid var(--border-strong);
+  min-height: 48px;
+  padding: 10px var(--field-x);
+  background-color: var(--cream);
+  color: var(--ink);
+  border: 1px solid var(--ink-50);
   border-radius: var(--radius-md);
 }
 
+input.field-input {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .field-input::placeholder {
-  color: var(--ink-muted);
+  color: var(--ink-65);
+  text-overflow: ellipsis;
+}
+
+.field select,
+.field input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 calc(var(--field-x) + var(--icon-md) + 12px) 0 var(--field-x);
+  background-color: var(--cream);
+  color: var(--ink);
+  border: 1px solid var(--ink-50);
+  border-radius: var(--radius-md);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.field .field-chevron {
+  position: absolute;
+  right: var(--field-x);
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--icon-md);
+  height: var(--icon-md);
+  pointer-events: none;
+  color: var(--ink-70);
+}
+
+.field input[type="date"]::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.field input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+.field-search-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--field-x) 0 calc(var(--field-x) + var(--icon-md) + 12px);
+  background-color: var(--cream);
+  color: var(--ink);
+  border: 1px solid var(--ink-50);
+  border-radius: var(--radius-md);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.field-search-input.has-clear {
+  padding-right: 46px;
+}
+
+.field-search-input::placeholder {
+  color: var(--ink-65);
+  text-overflow: ellipsis;
+}
+
+/* Hapus tombol X bawaan browser pada input[type="search"] agar tidak ganda */
+.field-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.chip-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--radius-full);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  border: 1px solid transparent;
+  background-color: var(--beige);
+  color: var(--ink);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.chip-btn:hover,
+.chip-btn:active {
+  background-color: var(--beige-pressed);
+}
+
+.chip-btn[aria-pressed="true"] {
+  background-color: var(--ink);
+  color: var(--cream);
+}
+
+.chip-btn[aria-pressed="true"]:hover,
+.chip-btn[aria-pressed="true"]:active {
+  background-color: var(--ink);
+}
+
+.chip-btn::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+  min-height: 44px;
+}
+
+.bleed-row {
+  margin-left: calc(-1 * var(--page-x));
+  margin-right: calc(-1 * var(--page-x));
+  padding-left: var(--page-x);
+  padding-right: var(--page-x);
+  scroll-padding-left: var(--page-x);
+  scroll-padding-right: var(--page-x);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.skeleton-pulse {
+  background-color: var(--beige);
+  border-radius: var(--radius-md);
+  animation: bookqu-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes bookqu-pulse {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
 }
 
 /* Tata letak responsif: bottom nav di mobile, rail samping di layar lebar */
@@ -202,6 +396,7 @@ textarea {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
 }
 
 .app-main {
@@ -209,18 +404,25 @@ textarea {
   width: 100%;
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: var(--space-4) var(--space-4) calc(var(--nav-height) + var(--space-6) + env(safe-area-inset-bottom, 0px));
+  padding: 20px var(--page-x) calc(var(--nav-height) + 24px + env(safe-area-inset-bottom, 0px));
 }
 
 @media (min-width: 768px) {
   .app-shell {
     flex-direction: row;
+    padding-left: var(--rail-width);
   }
 
   .app-main {
-    margin-left: var(--rail-width);
-    padding: var(--space-6) var(--space-8);
-    max-width: calc(var(--content-max) + var(--rail-width));
+    margin: 0 auto;
+    padding: 32px var(--page-x) 40px;
+    max-width: var(--content-max);
+  }
+}
+
+@media (min-width: 1280px) {
+  .app-main {
+    padding: 40px var(--page-x) 48px;
   }
 }
 

@@ -14,21 +14,33 @@ import type {
 } from '../types';
 import {
   DatabaseError,
+  deleteAvatar,
   getAllBooks,
   getAllCovers,
   getAllNotes,
   getAllProgressLogs,
+  getAvatar,
+  getProfile,
   getSetting,
   getYearlyGoal,
   importBackupAtomic,
   resetAllDataAtomic,
+  saveAvatar,
   saveProfile,
   saveYearlyGoal,
   setSetting,
   type BackupImportPayload,
 } from '../db/indexedDB';
+import type { UserAvatar } from '../types';
 import { clampPercent, STATUS_LABELS } from '../utils/bookHelpers';
 import { isValidYmd, today, toLocalYmd } from '../utils/dateHelpers';
+import {
+  hydrateProfileStore,
+  resetProfileStore,
+  setStoredProfile,
+  updateAvatarInStore,
+  useProfile,
+} from '../utils/profileStore';
 import {
   clearDeferredInstallPrompt,
   getDeferredInstallPrompt,
@@ -37,7 +49,9 @@ import {
   requestPersistentStorage,
   subscribeInstallPrompt,
 } from '../utils/pwa';
+import { AvatarPicker } from './AvatarPicker';
 import { Modal } from './Modal';
+import { Field, SelectField } from './FormFields';
 
 interface ProfileScreenProps {
   profile: UserProfile;
@@ -45,7 +59,7 @@ interface ProfileScreenProps {
   onResetAll: () => void;
 }
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 const RESET_CONFIRM_WORD = 'HAPUS';
 
 const PURPOSE_OPTIONS: ReadonlyArray<{ value: UserPurpose; label: string }> = [
@@ -78,6 +92,45 @@ function dataUrlToBlob(dataUrl: string): Blob | null {
       bytes[i] = bin.charCodeAt(i);
     }
     return new Blob([bytes], { type: match[1] });
+  } catch {
+    return null;
+  }
+}
+
+function blobToBase64Parts(blob: Blob): Promise<{ mime: string; data: string }> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result ?? '');
+      const commaIdx = result.indexOf(',');
+      if (commaIdx < 0) {
+        reject(new Error('Gagal mengonversi blob ke base64.'));
+        return;
+      }
+      const header = result.slice(0, commaIdx);
+      const data = result.slice(commaIdx + 1);
+      const mimeMatch = /^data:([^;]+);base64$/i.exec(header);
+      resolve({
+        mime: blob.type || mimeMatch?.[1] || 'image/jpeg',
+        data,
+      });
+    };
+    reader.onerror = () => reject(new Error('Gagal membaca blob foto.'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+function base64PartsToBlob(mime: string, data: string): Blob | null {
+  try {
+    if (!/^image\/[a-z0-9.+-]+$/i.test(mime)) return null;
+    const clean = data.includes(',') ? data.split(',')[1] ?? '' : data;
+    if (!clean.trim()) return null;
+    const bin = atob(clean);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    return new Blob([bytes], { type: mime });
   } catch {
     return null;
   }
@@ -295,6 +348,25 @@ function validateAndParseBackup(raw: unknown): BackupImportPayload {
     }
   }
 
+  let importedAvatar: UserAvatar | null | undefined;
+  if (obj.avatar === null) {
+    importedAvatar = null;
+  } else if (obj.avatar && typeof obj.avatar === 'object') {
+    const a = obj.avatar as Record<string, unknown>;
+    if (typeof a.mime === 'string' && typeof a.data === 'string') {
+      const blob = base64PartsToBlob(a.mime, a.data);
+      if (blob) {
+        importedAvatar = {
+          blob,
+          updatedAt:
+            typeof a.updatedAt === 'string' && a.updatedAt
+              ? a.updatedAt
+              : nowIso,
+        };
+      }
+    }
+  }
+
   return {
     books,
     covers,
@@ -302,6 +374,7 @@ function validateAndParseBackup(raw: unknown): BackupImportPayload {
     notes,
     yearlyGoal,
     profile: importedProfile,
+    avatar: importedAvatar,
   };
 }
 
@@ -312,6 +385,7 @@ export function ProfileScreen({
 }: ProfileScreenProps) {
   const containerRef = useRef<HTMLElement | null>(null);
   const currentYear = Number(today().slice(0, 4));
+  const { avatarUrl } = useProfile();
 
   const [name, setName] = useState(profile.name);
   const [purpose, setPurpose] = useState<UserPurpose>(profile.purpose);
@@ -414,6 +488,7 @@ export function ProfileScreen({
       };
       await saveProfile(updatedProfile);
       await saveYearlyGoal({ year: currentYear, target: targetGoal });
+      setStoredProfile(updatedProfile);
       onProfileUpdated(updatedProfile);
       setStatusMsg('Pengaturan profil dan target tahunan tersimpan.');
     } catch (err) {
@@ -442,13 +517,15 @@ export function ProfileScreen({
     setErrorMsg(null);
     setStatusMsg(null);
     try {
-      const [books, covers, progressLogs, notes, yearlyGoal] = await Promise.all([
-        getAllBooks(),
-        getAllCovers(),
-        getAllProgressLogs(),
-        getAllNotes(),
-        getYearlyGoal(),
-      ]);
+      const [books, covers, progressLogs, notes, yearlyGoal, avatarRecord] =
+        await Promise.all([
+          getAllBooks(),
+          getAllCovers(),
+          getAllProgressLogs(),
+          getAllNotes(),
+          getYearlyGoal(),
+          getAvatar(),
+        ]);
 
       const encodedCovers: Array<{ bookId: string; dataUrl: string }> = [];
       for (const c of covers) {
@@ -456,11 +533,23 @@ export function ProfileScreen({
         if (dataUrl) encodedCovers.push({ bookId: c.bookId, dataUrl });
       }
 
+      let encodedAvatar: { mime: string; data: string; updatedAt: string } | null =
+        null;
+      if (avatarRecord?.blob) {
+        const parts = await blobToBase64Parts(avatarRecord.blob);
+        encodedAvatar = {
+          mime: parts.mime,
+          data: parts.data,
+          updatedAt: avatarRecord.updatedAt,
+        };
+      }
+
       const payload = {
         app: 'bookqu',
         version: APP_VERSION,
         exportedAt: new Date().toISOString(),
         profile,
+        avatar: encodedAvatar,
         yearlyGoal: yearlyGoal ?? null,
         books,
         covers: encodedCovers,
@@ -514,8 +603,14 @@ export function ProfileScreen({
     setErrorMsg(null);
     try {
       await importBackupAtomic(mode, pendingImport);
-      if (mode === 'replace' && pendingImport.profile) {
-        onProfileUpdated(pendingImport.profile);
+      const [nextProfile, nextAvatar] = await Promise.all([
+        getProfile(),
+        getAvatar(),
+      ]);
+      const resolvedProfile = nextProfile ?? profile;
+      hydrateProfileStore(resolvedProfile, nextAvatar ?? null);
+      if (mode === 'replace' && nextProfile) {
+        onProfileUpdated(nextProfile);
       }
       if (pendingImport.yearlyGoal && pendingImport.yearlyGoal.year === currentYear) {
         setGoalInput(
@@ -642,6 +737,7 @@ export function ProfileScreen({
     setErrorMsg(null);
     try {
       await resetAllDataAtomic();
+      resetProfileStore();
       setResetModalOpen(false);
       onResetAll();
     } catch (err) {
@@ -655,86 +751,89 @@ export function ProfileScreen({
   }
 
   return (
-    <section ref={containerRef} className="space-y-5">
+    <section ref={containerRef} className="space-y-8 lg:space-y-10">
       <header>
-        <h1 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] m-0">
+        <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ink)] m-0">
           Profil & Cadangan
         </h1>
-        <p className="text-sm text-[var(--ink-secondary)] m-0 mt-0.5">
+        <p className="text-sm text-[var(--ink-70)] m-0 mt-1">
           Kelola identitas lokal, target tahunan, serta ekspor dan cadangan data.
         </p>
       </header>
 
       {statusMsg ? (
-        <p
-          role="status"
-          className="text-sm px-4 py-3 rounded-[var(--radius-md)] bg-[var(--success-bg)] text-[var(--success-ink)] border border-[var(--border-strong)] m-0"
-        >
+        <p role="status" className="alert-banner m-0 font-semibold">
           {statusMsg}
         </p>
       ) : null}
 
       {errorMsg ? (
-        <p
-          role="alert"
-          className="text-sm px-4 py-3 rounded-[var(--radius-md)] bg-[var(--danger-bg)] text-[var(--danger-ink)] border border-[var(--danger-border)] m-0"
-        >
+        <p role="alert" className="alert-banner-terracotta m-0 font-semibold">
           {errorMsg}
         </p>
       ) : null}
 
-      <form onSubmit={handleSaveSettings} noValidate className="surface-card p-5 space-y-4">
-        <h2 className="text-base font-bold text-[var(--ink-primary)] m-0">
+      <form onSubmit={handleSaveSettings} noValidate className="surface-card p-5 sm:p-6 space-y-5">
+        <h2 className="font-serif text-base font-bold text-[var(--ink)] m-0">
           Profil dan Target
         </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label
-              htmlFor="profile-name"
-              className="block text-sm font-semibold text-[var(--ink-primary)] mb-1"
-            >
-              Nama panggilan
-            </label>
+        <AvatarPicker
+          name={name || profile.name}
+          avatarUrl={avatarUrl}
+          size={104}
+          busy={savingProfile}
+          onSelectBlob={async (blob) => {
+            const avatarRecord: UserAvatar = {
+              blob,
+              updatedAt: new Date().toISOString(),
+            };
+            await saveAvatar(avatarRecord);
+            updateAvatarInStore(avatarRecord);
+            setErrorMsg(null);
+            setStatusMsg('Foto profil diperbarui.');
+          }}
+          onRemove={async () => {
+            await deleteAvatar();
+            updateAvatarInStore(null);
+            setErrorMsg(null);
+            setStatusMsg('Foto profil dihapus.');
+          }}
+        />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <Field id="profile-name" label="Nama panggilan">
             <input
               id="profile-name"
               type="text"
               maxLength={40}
               value={name}
               onChange={(e) => setName(e.target.value)}
+              placeholder="Contoh: Diana"
               className="field-input"
             />
-          </div>
+          </Field>
 
-          <div>
-            <label
-              htmlFor="profile-purpose"
-              className="block text-sm font-semibold text-[var(--ink-primary)] mb-1"
-            >
-              Tujuan membaca
-            </label>
-            <select
+          <Field id="profile-purpose" label="Tujuan membaca">
+            <SelectField
               id="profile-purpose"
               value={purpose}
               onChange={(e) => setPurpose(e.target.value as UserPurpose)}
-              className="field-input"
             >
               {PURPOSE_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}
                 </option>
               ))}
-            </select>
-          </div>
+            </SelectField>
+          </Field>
         </div>
 
-        <div className="sm:max-w-xs">
-          <label
-            htmlFor="profile-goal"
-            className="block text-sm font-semibold text-[var(--ink-primary)] mb-1"
-          >
-            Target buku tahun {currentYear} (opsional)
-          </label>
+        <Field
+          id="profile-goal"
+          label={`Target buku tahun ${currentYear} (opsional)`}
+          className="sm:max-w-xs"
+        >
           <input
             id="profile-goal"
             type="number"
@@ -744,35 +843,35 @@ export function ProfileScreen({
             value={goalInput}
             onChange={(e) => setGoalInput(e.target.value)}
             placeholder="Contoh: 24"
-            className="field-input"
+            className="field-input tabular-nums"
           />
-        </div>
+        </Field>
 
-        <div>
+        <div className="pt-3">
           <button type="submit" disabled={savingProfile} className="btn-primary">
             {savingProfile ? 'Menyimpan...' : 'Simpan Pengaturan'}
           </button>
         </div>
       </form>
 
-      <div className="surface-card p-5 space-y-4">
-        <h2 className="text-base font-bold text-[var(--ink-primary)] m-0">
+      <div className="surface-card p-5 sm:p-6 space-y-4">
+        <h2 className="font-serif text-base font-bold text-[var(--ink)] m-0">
           Ekspor dan Impor Data
         </h2>
 
-        <div className="flex flex-wrap gap-2.5">
+        <div className="flex flex-wrap gap-3">
           <button
             type="button"
             onClick={() => void handleExportJson()}
             disabled={exportingJson}
             className="btn-secondary"
           >
-            <Download size={16} aria-hidden="true" />
+            <Download size={20} strokeWidth={2} aria-hidden="true" />
             <span>{exportingJson ? 'Menyiapkan JSON...' : 'Ekspor JSON'}</span>
           </button>
 
           <label className="btn-secondary cursor-pointer">
-            <Upload size={16} aria-hidden="true" />
+            <Upload size={20} strokeWidth={2} aria-hidden="true" />
             <span>Impor JSON</span>
             <input
               type="file"
@@ -788,16 +887,16 @@ export function ProfileScreen({
             disabled={exportingExcel}
             className="btn-secondary"
           >
-            <FileSpreadsheet size={16} aria-hidden="true" />
+            <FileSpreadsheet size={20} strokeWidth={2} aria-hidden="true" />
             <span>
               {exportingExcel ? 'Membuat Excel...' : 'Ekspor Excel (.xlsx)'}
             </span>
           </button>
         </div>
 
-        <div className="p-3.5 rounded-[var(--radius-md)] bg-[var(--surface-subtle)] border border-[var(--border-subtle)] space-y-2 text-xs text-[var(--ink-secondary)]">
+        <div className="p-4 rounded-[var(--radius-md)] bg-[var(--beige)]/55 border border-[var(--beige)] space-y-2 text-xs text-[var(--ink-70)]">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-semibold text-[var(--ink-primary)]">
+            <span className="font-semibold text-[var(--ink)]">
               Status penyimpanan persisten:{' '}
               {storagePersisted === null
                 ? 'Memeriksa...'
@@ -809,7 +908,7 @@ export function ProfileScreen({
               <button
                 type="button"
                 onClick={() => void handleRequestPersist()}
-                className="btn-secondary text-xs min-h-[36px] px-3"
+                className="btn-outline text-xs"
               >
                 Aktifkan
               </button>
@@ -822,17 +921,17 @@ export function ProfileScreen({
       </div>
 
       {!standalone ? (
-        <div className="surface-card p-5 space-y-3">
+        <div className="surface-card p-5 sm:p-6 space-y-3">
           <div className="flex items-center gap-2">
-            <Smartphone size={18} aria-hidden="true" />
-            <h2 className="text-base font-bold text-[var(--ink-primary)] m-0">
+            <Smartphone size={18} strokeWidth={2} aria-hidden="true" />
+            <h2 className="font-serif text-base font-bold text-[var(--ink)] m-0">
               Pasang Aplikasi
             </h2>
           </div>
 
           {hasInstallPrompt ? (
-            <div className="space-y-2.5">
-              <p className="text-sm text-[var(--ink-secondary)] m-0">
+            <div className="space-y-3">
+              <p className="text-sm text-[var(--ink-70)] m-0">
                 Pasang bookqu di perangkat agar terbuka langsung dari layar utama dan tetap berjalan offline.
               </p>
               <button
@@ -844,22 +943,22 @@ export function ProfileScreen({
               </button>
             </div>
           ) : isIos ? (
-            <p className="text-sm text-[var(--ink-secondary)] m-0 leading-relaxed">
+            <p className="text-sm text-[var(--ink-70)] m-0 leading-relaxed">
               Untuk memasang di iPhone atau iPad: ketuk tombol <strong>Bagikan</strong> pada bilah Safari, lalu pilih <strong>Tambah ke Layar Utama</strong>.
             </p>
           ) : (
-            <p className="text-sm text-[var(--ink-secondary)] m-0">
+            <p className="text-sm text-[var(--ink-70)] m-0">
               Buka menu peramban lalu pilih opsi pasang atau tambahkan ke layar utama bila tersedia.
             </p>
           )}
         </div>
       ) : null}
 
-      <div className="surface-card p-5 space-y-3 border-[var(--danger-border)]">
-        <h2 className="text-base font-bold text-[var(--ink-primary)] m-0">
+      <div className="surface-card p-5 sm:p-6 space-y-4 border-[var(--terracotta)]">
+        <h2 className="font-serif text-base font-bold text-[var(--ink)] m-0">
           Reset Data
         </h2>
-        <p className="text-sm text-[var(--ink-secondary)] m-0">
+        <p className="text-sm text-[var(--ink-70)] m-0">
           Menghapus seluruh buku, sampul, riwayat progres, catatan, dan pengaturan profil dari perangkat ini.
         </p>
         <div>
@@ -871,13 +970,13 @@ export function ProfileScreen({
             }}
             className="btn-danger"
           >
-            <Trash2 size={16} aria-hidden="true" />
+            <Trash2 size={20} strokeWidth={2} aria-hidden="true" />
             <span>Reset Semua Data</span>
           </button>
         </div>
       </div>
 
-      <footer className="text-xs text-[var(--ink-muted)] pt-1">
+      <footer className="text-xs text-[var(--ink-70)] pt-1 tabular-nums">
         bookqu versi {APP_VERSION}
       </footer>
 
@@ -890,13 +989,13 @@ export function ProfileScreen({
         maxWidthClass="max-w-md"
       >
         {pendingImport ? (
-          <div className="space-y-4">
-            <p className="text-sm text-[var(--ink-secondary)] m-0 leading-relaxed">
+          <div className="space-y-6">
+            <p className="text-sm text-[var(--ink-70)] m-0 leading-relaxed">
               Ditemukan <strong>{pendingImport.books.length}</strong> buku,{' '}
               <strong>{pendingImport.progressLogs.length}</strong> log progres, dan{' '}
               <strong>{pendingImport.notes.length}</strong> catatan di dalam berkas.
             </p>
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               <button
                 type="button"
                 disabled={importing}
@@ -934,8 +1033,8 @@ export function ProfileScreen({
         }}
         maxWidthClass="max-w-sm"
       >
-        <div className="space-y-4">
-          <p className="text-sm text-[var(--ink-secondary)] m-0 leading-relaxed">
+        <div className="space-y-5">
+          <p className="text-sm text-[var(--ink-70)] m-0 leading-relaxed">
             Semua data lokal akan dihapus permanen. Ketik <strong>{RESET_CONFIRM_WORD}</strong> di bawah untuk melanjutkan.
           </p>
           <div>
@@ -952,7 +1051,7 @@ export function ProfileScreen({
               className="field-input"
             />
           </div>
-          <div className="flex items-center justify-end gap-2.5">
+          <div className="flex items-center justify-end gap-3 pt-1">
             <button
               type="button"
               disabled={resetting}
@@ -968,7 +1067,7 @@ export function ProfileScreen({
                 resetPhrase.trim().toUpperCase() !== RESET_CONFIRM_WORD
               }
               onClick={() => void handleConfirmResetAll()}
-              className="btn-danger disabled:opacity-45 disabled:cursor-not-allowed"
+              className="btn-danger"
             >
               {resetting ? 'Menghapus...' : 'Hapus Permanen'}
             </button>

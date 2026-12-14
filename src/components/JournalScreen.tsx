@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { Check, Copy, Plus, Search, Star } from 'lucide-react';
+import { Check, Copy, Plus, Star } from 'lucide-react';
 import type { Book, BookNote, NoteType, ProgressLog } from '../types';
 import {
   DatabaseError,
@@ -12,6 +12,7 @@ import { normalizeSearchText } from '../utils/bookHelpers';
 import { formatDateId, toLocalYmd } from '../utils/dateHelpers';
 import { navigate } from '../utils/router';
 import { CoverImage } from './CoverImage';
+import { SearchInput, SelectField } from './FormFields';
 import { NoteFormModal } from './NoteFormModal';
 
 type JournalFilter = 'all' | NoteType;
@@ -170,13 +171,13 @@ export function JournalScreen() {
   }
 
   return (
-    <section ref={containerRef} className="space-y-5">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+    <section ref={containerRef} className="space-y-8 lg:space-y-10">
+      <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] m-0">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ink)] m-0">
             Jurnal Membaca
           </h1>
-          <p className="text-sm text-[var(--ink-secondary)] m-0 mt-0.5">
+          <p className="text-sm text-[var(--ink-70)] m-0 mt-1">
             Catatan, kutipan, dan riwayat bacaan dari seluruh buku.
           </p>
         </div>
@@ -187,41 +188,30 @@ export function JournalScreen() {
           disabled={books.length === 0}
           className="btn-primary"
         >
-          <Plus size={18} aria-hidden="true" />
+          <Plus size={20} strokeWidth={2} aria-hidden="true" />
           <span>Tambah Catatan</span>
         </button>
       </header>
 
-      <div className="surface-card p-4 space-y-3">
+      <div className="surface-card p-4 sm:p-5 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="relative">
-            <Search
-              size={18}
-              aria-hidden="true"
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-muted)] pointer-events-none"
-            />
-            <label htmlFor="journal-search" className="sr-only">
-              Cari di dalam catatan dan kutipan
-            </label>
-            <input
-              id="journal-search"
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Cari teks catatan atau judul buku..."
-              className="field-input pl-10"
-            />
-          </div>
+          <SearchInput
+            id="journal-search"
+            label="Cari di dalam catatan dan kutipan"
+            value={query}
+            onChange={setQuery}
+            placeholder="Cari teks catatan atau judul buku..."
+          />
 
           <div>
             <label htmlFor="journal-book-filter" className="sr-only">
               Filter berdasarkan buku
             </label>
-            <select
+            <SelectField
               id="journal-book-filter"
               value={bookFilter}
               onChange={(e) => setBookFilter(e.target.value)}
-              className="field-input"
+              aria-label="Filter berdasarkan buku"
             >
               <option value="all">Semua buku</option>
               {books.map((b) => (
@@ -229,12 +219,12 @@ export function JournalScreen() {
                   {b.title}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 py-1">
             {(
               [
                 { key: 'all', label: 'Semua' },
@@ -247,23 +237,19 @@ export function JournalScreen() {
                 type="button"
                 onClick={() => setTypeFilter(opt.key)}
                 aria-pressed={typeFilter === opt.key}
-                className={`min-h-[44px] px-3.5 rounded-[var(--radius-full)] border text-sm font-semibold cursor-pointer ${
-                  typeFilter === opt.key
-                    ? 'bg-[var(--status-reading)] border-[var(--ink-primary)] text-[var(--ink-primary)]'
-                    : 'bg-[var(--surface-card)] border-[var(--border-strong)] text-[var(--ink-secondary)]'
-                }`}
+                className="chip-btn"
               >
                 {opt.label}
               </button>
             ))}
           </div>
 
-          <label className="min-h-[44px] inline-flex items-center gap-2 text-sm font-medium text-[var(--ink-primary)] cursor-pointer select-none">
+          <label className="min-h-[44px] inline-flex items-center gap-3 text-sm font-medium text-[var(--ink)] cursor-pointer select-none">
             <input
               type="checkbox"
               checked={includeProgress}
               onChange={(e) => setIncludeProgress(e.target.checked)}
-              className="w-4 h-4 accent-[var(--ink-primary)]"
+              className="w-4 h-4 accent-[var(--ink)]"
             />
             <span>Tampilkan entri progres membaca</span>
           </label>
@@ -271,26 +257,23 @@ export function JournalScreen() {
       </div>
 
       {errorMsg ? (
-        <p
-          role="alert"
-          className="text-sm px-4 py-3 rounded-[var(--radius-md)] bg-[var(--danger-bg)] text-[var(--danger-ink)] border border-[var(--danger-border)] m-0"
-        >
+        <p role="alert" className="alert-banner-terracotta m-0 font-semibold">
           {errorMsg}
         </p>
       ) : null}
 
       {loading ? (
-        <p className="text-sm text-[var(--ink-secondary)] py-4 m-0">
+        <p className="text-sm text-[var(--ink-70)] py-4 m-0">
           Memuat jurnal...
         </p>
       ) : books.length === 0 ? (
-        <div className="surface-card p-6 text-center space-y-3">
-          <p className="text-sm text-[var(--ink-secondary)] m-0">
+        <div className="surface-card p-6 text-center space-y-4">
+          <p className="text-sm text-[var(--ink-70)] m-0">
             Tambahkan buku terlebih dahulu di menu Buku untuk mulai menulis jurnal.
           </p>
           <button
             type="button"
-            onClick={() => navigate('/')}
+            onClick={() => navigate('/books')}
             className="btn-secondary"
           >
             Buka Daftar Buku
@@ -298,19 +281,19 @@ export function JournalScreen() {
         </div>
       ) : groupedTimeline.length === 0 ? (
         <div className="surface-card p-6 text-center">
-          <p className="text-sm text-[var(--ink-secondary)] m-0">
+          <p className="text-sm text-[var(--ink-70)] m-0">
             Belum ada entri jurnal yang cocok dengan filter saat ini.
           </p>
         </div>
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-8">
           {groupedTimeline.map((group) => (
-            <div key={group.date} className="space-y-2.5">
-              <h2 className="text-sm font-bold text-[var(--ink-secondary)] m-0 px-1">
+            <div key={group.date} className="space-y-3">
+              <h2 className="text-sm font-bold text-[var(--ink-70)] m-0">
                 {formatDateId(group.date, 'long')}
               </h2>
 
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 {group.items.map((item) => {
                   const book = bookMap.get(item.bookId);
                   const bookTitle = book?.title ?? 'Buku tidak ditemukan';
@@ -320,7 +303,7 @@ export function JournalScreen() {
                     return (
                       <article
                         key={item.id}
-                        className="surface-card p-4 flex items-start gap-3"
+                        className="surface-card p-4 sm:p-5 flex items-start gap-4"
                       >
                         <button
                           type="button"
@@ -345,41 +328,42 @@ export function JournalScreen() {
                               onClick={() =>
                                 navigate(`/book/${encodeURIComponent(item.bookId)}`)
                               }
-                              className="text-sm font-bold text-[var(--ink-primary)] bg-transparent border-0 p-0 text-left hover:underline cursor-pointer"
+                              className="font-serif text-sm font-bold text-[var(--ink)] bg-transparent border-0 p-0 text-left hover:underline cursor-pointer"
                             >
                               {bookTitle}
                             </button>
 
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-2">
                               <span
-                                className={`text-xs font-semibold px-2 py-0.5 rounded-[var(--radius-sm)] border border-[var(--border-strong)] ${
+                                className={`text-xs font-semibold px-2.5 py-0.5 rounded-[var(--radius-sm)] text-[var(--ink)] ${
                                   note.type === 'quote'
-                                    ? 'bg-[var(--status-reading)]'
-                                    : 'bg-[var(--status-want)]'
+                                    ? 'bg-[var(--terracotta)]'
+                                    : 'bg-[var(--beige)]'
                                 }`}
                               >
                                 {note.type === 'quote' ? 'Kutipan' : 'Catatan'}
                               </span>
                               {note.page != null ? (
-                                <span className="text-xs text-[var(--ink-secondary)]">
+                                <span className="text-xs text-[var(--ink-70)] tabular-nums">
                                   hal. {note.page}
                                 </span>
                               ) : null}
                               {note.favorite ? (
                                 <Star
-                                  size={14}
+                                  size={16}
+                                  strokeWidth={2}
                                   fill="currentColor"
                                   aria-label="Favorit"
-                                  className="text-[var(--ink-primary)]"
+                                  className="text-[var(--ink)]"
                                 />
                               ) : null}
                             </div>
                           </div>
 
                           <p
-                            className={`text-sm text-[var(--ink-primary)] m-0 whitespace-pre-line leading-relaxed ${
+                            className={`text-sm text-[var(--ink)] m-0 whitespace-pre-line leading-relaxed ${
                               note.type === 'quote'
-                                ? 'border-l-2 border-[var(--ink-primary)] pl-3 italic'
+                                ? 'font-serif border-l-2 border-[var(--terracotta)] pl-3 italic'
                                 : ''
                             }`}
                           >
@@ -387,20 +371,20 @@ export function JournalScreen() {
                           </p>
 
                           {note.type === 'quote' ? (
-                            <div>
+                            <div className="pt-1">
                               <button
                                 type="button"
                                 onClick={() => void handleCopyQuote(note)}
-                                className="touch-target inline-flex items-center gap-1.5 px-3 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface-card)] text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+                                className="touch-target inline-flex items-center gap-2 px-3 rounded-[var(--radius-md)] bg-[var(--beige)] hover:bg-[var(--beige-pressed)] border-0 text-xs font-semibold text-[var(--ink)] cursor-pointer"
                               >
                                 {copiedId === note.id ? (
                                   <>
-                                    <Check size={14} aria-hidden="true" />
+                                    <Check size={16} strokeWidth={2} aria-hidden="true" />
                                     <span>Tersalin</span>
                                   </>
                                 ) : (
                                   <>
-                                    <Copy size={14} aria-hidden="true" />
+                                    <Copy size={16} strokeWidth={2} aria-hidden="true" />
                                     <span>Salin Kutipan</span>
                                   </>
                                 )}
@@ -416,7 +400,7 @@ export function JournalScreen() {
                   return (
                     <article
                       key={item.id}
-                      className="surface-card p-4 flex items-start gap-3 bg-[var(--surface-subtle)]"
+                      className="rounded-[var(--radius-lg)] border border-[var(--beige)] bg-[var(--beige)]/45 p-4 sm:p-5 flex items-start gap-4"
                     >
                       <button
                         type="button"
@@ -434,24 +418,24 @@ export function JournalScreen() {
                         />
                       </button>
 
-                      <div className="min-w-0 flex-1 space-y-1">
+                      <div className="min-w-0 flex-1 space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <button
                             type="button"
                             onClick={() =>
                               navigate(`/book/${encodeURIComponent(item.bookId)}`)
                             }
-                            className="text-sm font-bold text-[var(--ink-primary)] bg-transparent border-0 p-0 text-left hover:underline cursor-pointer"
+                            className="font-serif text-sm font-bold text-[var(--ink)] bg-transparent border-0 p-0 text-left hover:underline cursor-pointer"
                           >
                             {bookTitle}
                           </button>
 
-                          <span className="text-xs font-semibold px-2 py-0.5 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--status-read)]">
+                          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-[var(--radius-sm)] bg-[var(--ink)] text-[var(--cream)]">
                             Progres
                           </span>
                         </div>
 
-                        <p className="text-sm font-semibold text-[var(--ink-primary)] m-0">
+                        <p className="text-sm font-semibold text-[var(--ink)] m-0 tabular-nums">
                           {log.page !== null
                             ? `Mencapai halaman ${log.page} (${log.percent}%)`
                             : `Mencapai ${log.percent}%`}
@@ -459,7 +443,7 @@ export function JournalScreen() {
                         </p>
 
                         {log.note ? (
-                          <p className="text-sm text-[var(--ink-secondary)] m-0">
+                          <p className="text-sm text-[var(--ink-70)] m-0">
                             {log.note}
                           </p>
                         ) : null}

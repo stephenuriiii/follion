@@ -5,7 +5,7 @@ import sharp from 'sharp';
 const ROOT = process.cwd();
 const SRC_ICON = path.join(ROOT, 'assets', 'icon.png');
 const OUT_DIR = path.join(ROOT, 'public', 'icons');
-const THEME_COLOR = '#C5ADED';
+const THEME_COLOR = '#FAF6F2';
 
 async function main() {
   await fs.mkdir(OUT_DIR, { recursive: true });

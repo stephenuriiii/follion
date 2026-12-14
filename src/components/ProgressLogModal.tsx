@@ -11,6 +11,7 @@ import {
   type LogMutationOutcome,
 } from '../utils/bookHelpers';
 import { isValidYmd, today } from '../utils/dateHelpers';
+import { DateField, Field } from './FormFields';
 import { Modal } from './Modal';
 
 interface ProgressLogModalProps {
@@ -232,29 +233,21 @@ export function ProgressLogModal({
       onClose={onClose}
       maxWidthClass="max-w-md"
     >
-      <form onSubmit={handleSubmit} noValidate className="space-y-4">
-        <div>
-          <label
-            htmlFor="log-date"
-            className="block text-sm font-semibold text-[var(--ink-primary)] mb-1"
-          >
-            Tanggal
-          </label>
-          <input
+      <form onSubmit={handleSubmit} noValidate className="space-y-5">
+        <Field id="log-date" label="Tanggal">
+          <DateField
             id="log-date"
-            type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="field-input"
           />
-        </div>
+        </Field>
 
         <div>
-          <span className="block text-sm font-semibold text-[var(--ink-primary)] mb-1.5">
+          <span className="block text-sm font-semibold text-[var(--ink)] mb-2">
             Mode pencatatan
           </span>
           {hasTotalPages ? (
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => {
@@ -262,10 +255,10 @@ export function ProgressLogModal({
                   setErrorMsg(null);
                 }}
                 aria-pressed={mode === 'page'}
-                className={`min-h-[44px] rounded-[var(--radius-md)] border text-sm font-semibold cursor-pointer ${
+                className={`min-h-[44px] rounded-[var(--radius-md)] border text-sm font-semibold cursor-pointer transition-colors ${
                   mode === 'page'
-                    ? 'bg-[var(--status-reading)] border-[var(--ink-primary)] text-[var(--ink-primary)]'
-                    : 'bg-[var(--surface-card)] border-[var(--border-strong)] text-[var(--ink-secondary)]'
+                    ? 'bg-[var(--ink)] border-[var(--ink)] text-[var(--cream)]'
+                    : 'bg-[var(--beige)] border-transparent text-[var(--ink)]'
                 }`}
               >
                 Halaman
@@ -277,31 +270,30 @@ export function ProgressLogModal({
                   setErrorMsg(null);
                 }}
                 aria-pressed={mode === 'percent'}
-                className={`min-h-[44px] rounded-[var(--radius-md)] border text-sm font-semibold cursor-pointer ${
+                className={`min-h-[44px] rounded-[var(--radius-md)] border text-sm font-semibold cursor-pointer transition-colors ${
                   mode === 'percent'
-                    ? 'bg-[var(--status-reading)] border-[var(--ink-primary)] text-[var(--ink-primary)]'
-                    : 'bg-[var(--surface-card)] border-[var(--border-strong)] text-[var(--ink-secondary)]'
+                    ? 'bg-[var(--ink)] border-[var(--ink)] text-[var(--cream)]'
+                    : 'bg-[var(--beige)] border-transparent text-[var(--ink)]'
                 }`}
               >
                 Persen
               </button>
             </div>
           ) : (
-            <p className="text-xs text-[var(--ink-secondary)] bg-[var(--surface-subtle)] border border-[var(--border-subtle)] rounded-[var(--radius-sm)] px-3 py-2 m-0">
+            <p className="text-xs text-[var(--ink)] bg-[var(--beige)] rounded-[var(--radius-sm)] px-4 py-3 m-0">
               Mode Persen aktif karena jumlah halaman total belum diisi.
             </p>
           )}
         </div>
 
-        <div>
-          <label
-            htmlFor="log-value"
-            className="block text-sm font-semibold text-[var(--ink-primary)] mb-1"
-          >
-            {mode === 'page' && hasTotalPages
+        <Field
+          id="log-value"
+          label={
+            mode === 'page' && hasTotalPages
               ? `Halaman saat ini (maksimal ${book.totalPages})`
-              : 'Persentase saat ini (0 sampai 100)'}
-          </label>
+              : 'Persentase saat ini (0 sampai 100)'
+          }
+        >
           <input
             id="log-value"
             type="number"
@@ -315,16 +307,16 @@ export function ProgressLogModal({
               if (errorMsg) setErrorMsg(null);
             }}
             placeholder={mode === 'page' ? 'Contoh: 120' : 'Contoh: 45'}
-            className="field-input"
+            className="field-input tabular-nums"
           />
-        </div>
+        </Field>
 
         {preview ? (
           <div
-            className={`px-3 py-2.5 rounded-[var(--radius-sm)] border text-sm ${
+            className={`px-4 py-3 rounded-[var(--radius-sm)] border text-sm ${
               preview.isCorrection
-                ? 'bg-[var(--warning-bg)] text-[var(--warning-ink)] border-[var(--border-strong)]'
-                : 'bg-[var(--surface-subtle)] text-[var(--ink-primary)] border-[var(--border-subtle)]'
+                ? 'bg-[var(--terracotta)] text-[var(--ink)] border-[var(--ink)]'
+                : 'bg-[var(--beige)] text-[var(--ink)] border-transparent'
             }`}
           >
             {preview.isCorrection ? (
@@ -343,13 +335,7 @@ export function ProgressLogModal({
           </div>
         ) : null}
 
-        <div>
-          <label
-            htmlFor="log-note"
-            className="block text-sm font-semibold text-[var(--ink-primary)] mb-1"
-          >
-            Catatan singkat (opsional)
-          </label>
+        <Field id="log-note" label="Catatan singkat (opsional)">
           <input
             id="log-note"
             type="text"
@@ -358,18 +344,15 @@ export function ProgressLogModal({
             placeholder="Contoh: Bab 4 selesai sebelum tidur"
             className="field-input"
           />
-        </div>
+        </Field>
 
         {errorMsg ? (
-          <p
-            role="alert"
-            className="text-sm px-3 py-2 rounded-[var(--radius-sm)] bg-[var(--danger-bg)] text-[var(--danger-ink)] border border-[var(--danger-border)] m-0"
-          >
+          <p role="alert" className="alert-banner-terracotta m-0 font-semibold">
             {errorMsg}
           </p>
         ) : null}
 
-        <div className="flex items-center justify-end gap-2.5 pt-2">
+        <div className="flex items-center justify-end gap-3 pt-3">
           <button
             type="button"
             onClick={onClose}

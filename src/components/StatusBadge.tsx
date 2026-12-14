@@ -6,17 +6,17 @@ interface StatusBadgeProps {
   className?: string;
 }
 
-const STATUS_BG_CLASS: Record<BookStatus, string> = {
-  want: 'bg-[var(--status-want)]',
-  reading: 'bg-[var(--status-reading)]',
-  paused: 'bg-[var(--status-paused)]',
-  read: 'bg-[var(--status-read)]',
+const STATUS_STYLE_CLASS: Record<BookStatus, string> = {
+  want: 'bg-[var(--beige)] text-[var(--ink)] border border-transparent',
+  reading: 'bg-[var(--terracotta)] text-[var(--ink)] border border-transparent',
+  paused: 'bg-transparent text-[var(--ink)] border border-[var(--ink)]',
+  read: 'bg-[var(--ink)] text-[var(--cream)] border border-[var(--ink)]',
 };
 
 export function StatusBadge({ status, className = '' }: StatusBadgeProps) {
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-[var(--radius-sm)] border border-[var(--border-strong)] text-xs font-semibold text-[var(--ink-primary)] leading-snug ${STATUS_BG_CLASS[status]} ${className}`}
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-[var(--radius-sm)] text-xs font-semibold leading-snug ${STATUS_STYLE_CLASS[status]} ${className}`}
     >
       {STATUS_LABELS[status]}
     </span>

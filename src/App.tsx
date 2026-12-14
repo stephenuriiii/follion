@@ -1,11 +1,12 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
-import type { UserProfile } from './types';
 import {
   DatabaseError,
+  getAvatar,
   getProfile,
   migrateLegacyLocalStorageOnce,
   openDatabase,
 } from './db/indexedDB';
+import { hydrateProfileStore, setStoredProfile, useProfile } from './utils/profileStore';
 import { navigate, useHashRoute } from './utils/router';
 import {
   applyWaitingServiceWorker,
@@ -16,6 +17,11 @@ import { Splash } from './components/Splash';
 import { Onboarding } from './components/Onboarding';
 import { BottomNav } from './components/BottomNav';
 
+const DashboardScreen = lazy(() =>
+  import('./components/DashboardScreen').then((m) => ({
+    default: m.DashboardScreen,
+  }))
+);
 const LibraryScreen = lazy(() =>
   import('./components/LibraryScreen').then((m) => ({
     default: m.LibraryScreen,
@@ -53,7 +59,7 @@ function isUserEditingForm(): boolean {
 export function App() {
   const [loading, setLoading] = useState(true);
   const [dbError, setDbError] = useState<string | null>(null);
-  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const { profile } = useProfile();
   const [hasSwUpdate, setHasSwUpdate] = useState(
     () => getWaitingServiceWorker() !== null
   );
@@ -67,8 +73,15 @@ export function App() {
     try {
       await openDatabase();
       await migrateLegacyLocalStorageOnce();
-      const loadedProfile = await getProfile();
-      setProfile(loadedProfile ?? null);
+      const [loadedProfile, loadedAvatar] = await Promise.all([
+        getProfile(),
+        getAvatar(),
+      ]);
+      hydrateProfileStore(loadedProfile ?? null, loadedAvatar ?? null);
+
+      if (loadedProfile?.onboarded) {
+        await import('./components/DashboardScreen');
+      }
     } catch (err) {
       if (err instanceof DatabaseError) {
         setDbError(err.userMessage);
@@ -93,6 +106,7 @@ export function App() {
   useEffect(() => {
     if (!import.meta.env.PROD || !profile?.onboarded) return;
     const timer = window.setTimeout(() => {
+      void import('./components/LibraryScreen');
       void import('./components/BookDetailScreen');
       void import('./components/JournalScreen');
       void import('./components/StatsScreen');
@@ -116,12 +130,12 @@ export function App() {
     return (
       <>
         <Splash ready={true} />
-        <main className="min-h-dvh flex items-center justify-center p-4 bg-[var(--surface-app)]">
+        <main className="min-h-dvh flex items-center justify-center p-5 bg-[var(--cream)]">
           <div className="surface-card max-w-md w-full p-6 space-y-4">
-            <h1 className="text-lg font-bold text-[var(--ink-primary)] m-0">
+            <h1 className="font-serif text-lg font-bold text-[var(--ink)] m-0">
               Penyimpanan Lokal Bermasalah
             </h1>
-            <p className="text-sm text-[var(--ink-secondary)] m-0">{dbError}</p>
+            <p className="text-sm text-[var(--ink-70)] m-0">{dbError}</p>
             <button
               type="button"
               onClick={() => void bootstrap()}
@@ -143,7 +157,11 @@ export function App() {
     return (
       <>
         <Splash ready={true} />
-        <Onboarding onComplete={(saved) => setProfile(saved)} />
+        <Onboarding
+          onComplete={(saved) => {
+            setStoredProfile(saved);
+          }}
+        />
       </>
     );
   }
@@ -157,16 +175,16 @@ export function App() {
           {hasSwUpdate ? (
             <div
               role="status"
-              className="mb-4 px-4 py-3 rounded-[var(--radius-md)] bg-[var(--status-want)] border border-[var(--border-strong)] flex flex-wrap items-center justify-between gap-3"
+              className="mb-6 alert-banner flex flex-wrap items-center justify-between gap-3"
             >
-              <div className="text-sm text-[var(--ink-primary)]">
+              <div className="text-sm text-[var(--ink)]">
                 <strong>Versi baru tersedia.</strong>{' '}
                 {updateNotice ?? 'Muat ulang saat siap untuk memakai pembaruan.'}
               </div>
               <button
                 type="button"
                 onClick={handleApplyUpdate}
-                className="btn-secondary text-xs px-3"
+                className="btn-outline text-xs"
               >
                 Muat Ulang
               </button>
@@ -175,23 +193,28 @@ export function App() {
 
           <Suspense
             fallback={
-              <div className="py-8 text-sm text-[var(--ink-secondary)]">
+              <div className="py-8 text-sm text-[var(--ink-70)]">
                 Memuat layar...
               </div>
             }
           >
-            {route.name === 'books' && <LibraryScreen profile={profile} />}
+            {route.name === 'dashboard' && <DashboardScreen profile={profile} />}
+            {route.name === 'books' && (
+              <LibraryScreen initialStatus={route.initialStatus} />
+            )}
             {route.name === 'book-detail' && (
-              <BookDetailScreen bookId={route.bookId} />
+              <BookDetailScreen
+                bookId={route.bookId}
+                initialTab={route.initialTab}
+              />
             )}
             {route.name === 'journal' && <JournalScreen />}
             {route.name === 'stats' && <StatsScreen />}
             {route.name === 'profile' && (
               <ProfileScreen
                 profile={profile}
-                onProfileUpdated={(next) => setProfile(next)}
+                onProfileUpdated={(next) => setStoredProfile(next)}
                 onResetAll={() => {
-                  setProfile(null);
                   navigate('/');
                 }}
               />

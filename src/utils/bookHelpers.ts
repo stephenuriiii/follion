@@ -1,5 +1,21 @@
-import type { Book, BookStatus, ProgressLog } from '../types';
-import { isValidYmd, today } from './dateHelpers';
+import type { Book, BookNote, BookStatus, ProgressLog, YearlyGoal } from '../types';
+import {
+  addDaysYmd,
+  daysAgo,
+  diffDays,
+  formatRelativeDateId,
+  getCurrentWeekDates,
+  getYearProgressInfo,
+  isValidYmd,
+  today,
+  toLocalYmd,
+} from './dateHelpers';
+import {
+  calculateReadingStreak,
+  getStreakStatusLabel,
+  type StreakSummary,
+  type StreakStatusLabel,
+} from './streakLogic';
 
 export interface LogMutationOutcome {
   book: Book;
@@ -403,22 +419,31 @@ export function matchesBookQuery(
   );
 }
 
-const COVER_PALETTE = [
-  '#BCE0FF',
-  '#C5ADED',
-  '#FFC8DD',
-  '#A2D2FF',
-  '#FBABEB',
+export interface CoverPlaceholderColors {
+  bg: string;
+  text: string;
+  border: string;
+}
+
+const COVER_VARIANTS: readonly CoverPlaceholderColors[] = [
+  { bg: 'var(--beige)', text: 'var(--ink)', border: 'var(--ink-15)' },
+  { bg: 'var(--terracotta)', text: 'var(--ink)', border: 'var(--ink-15)' },
+  { bg: 'var(--ink)', text: 'var(--cream)', border: 'var(--ink)' },
 ] as const;
 
-/** Memilih warna solid dari palet secara deterministik berdasarkan hash judul. */
-export function getCoverPaletteColor(title: string): string {
+/** Memilih pasangan warna solid dari palet secara deterministik berdasarkan hash judul. */
+export function getCoverPlaceholderColors(title: string): CoverPlaceholderColors {
   const text = (title || 'bookqu').trim().toLowerCase();
   let hash = 0;
   for (let i = 0; i < text.length; i += 1) {
     hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
   }
-  return COVER_PALETTE[hash % COVER_PALETTE.length] ?? COVER_PALETTE[0];
+  return COVER_VARIANTS[hash % COVER_VARIANTS.length] ?? COVER_VARIANTS[0]!;
+}
+
+/** Memilih warna solid dari palet secara deterministik berdasarkan hash judul. */
+export function getCoverPaletteColor(title: string): string {
+  return getCoverPlaceholderColors(title).bg;
 }
 
 /** Mengambil maksimal 2 inisial huruf/angka dari judul buku untuk placeholder sampul. */
@@ -434,4 +459,355 @@ export function getTitleInitials(title: string): string {
   const first = words[0]!.charAt(0);
   const second = words[1]!.charAt(0);
   return `${first}${second}`.toUpperCase();
+}
+
+export interface YearlyGoalSummary {
+  year: number;
+  finishedThisYear: number;
+  target: number | null;
+  percent: number | null;
+  statusLabel: string | null;
+}
+
+/** Menghitung ringkasan buku selesai tahun berjalan dibanding target tahunan. */
+export function computeYearlyGoalSummary(
+  books: readonly Book[],
+  yearlyGoal: YearlyGoal | null | undefined,
+  referenceDate: string = today()
+): YearlyGoalSummary {
+  const { year, dayOfYear, totalDaysInYear } = getYearProgressInfo(referenceDate);
+  const yearPrefix = `${year}-`;
+
+  const finishedThisYear = books.filter((b) => {
+    if (b.status !== 'read') return false;
+    if (b.finishedAt) return b.finishedAt.startsWith(yearPrefix);
+    return b.updatedAt.startsWith(yearPrefix);
+  }).length;
+
+  const target =
+    yearlyGoal && yearlyGoal.year === year && yearlyGoal.target > 0
+      ? yearlyGoal.target
+      : null;
+
+  if (target === null) {
+    return {
+      year,
+      finishedThisYear,
+      target: null,
+      percent: null,
+      statusLabel: null,
+    };
+  }
+
+  const percent = Math.min(100, Math.round((finishedThisYear / target) * 100));
+  const expectedByNow = target * (dayOfYear / Math.max(1, totalDaysInYear));
+  const diff = finishedThisYear - expectedByNow;
+
+  let statusLabel: string;
+  if (finishedThisYear >= target) {
+    statusLabel = 'Target tercapai';
+  } else if (diff >= 0) {
+    statusLabel = 'Sesuai jalur';
+  } else {
+    const behind = Math.max(1, Math.ceil(-diff));
+    statusLabel = `Tertinggal ${behind} buku`;
+  }
+
+  return {
+    year,
+    finishedThisYear,
+    target,
+    percent,
+    statusLabel,
+  };
+}
+
+export interface FinishEstimate {
+  estimatedDate: string;
+  avgPagesPerDay: number;
+}
+
+/**
+ * Memperkirakan tanggal selesai berdasarkan rata-rata halaman per hari dalam 14 hari terakhir
+ * (pembagi: jumlah hari sejak log pertama buku itu, min 1, maks 14).
+ */
+export function estimateBookFinish(
+  book: Book,
+  bookLogs: readonly ProgressLog[],
+  referenceDate: string = today()
+): FinishEstimate | null {
+  if (!book.totalPages || book.totalPages <= 0) return null;
+  const remaining = book.totalPages - book.currentPage;
+  if (remaining <= 0) return null;
+
+  const validLogs = bookLogs.filter(
+    (log) => isValidYmd(log.date) && log.date <= referenceDate
+  );
+  if (validLogs.length === 0) return null;
+
+  let firstDate = validLogs[0]!.date;
+  for (const log of validLogs) {
+    if (log.date < firstDate) firstDate = log.date;
+  }
+
+  const windowStart = daysAgo(13, referenceDate);
+  let pagesIn14Days = 0;
+  for (const log of validLogs) {
+    if (log.date >= windowStart && log.date <= referenceDate) {
+      pagesIn14Days += Math.max(0, log.pagesRead);
+    }
+  }
+
+  const divisor = Math.max(1, Math.min(14, diffDays(firstDate, referenceDate) + 1));
+  const avgPagesPerDay = pagesIn14Days / divisor;
+  if (avgPagesPerDay <= 0) return null;
+
+  const daysNeeded = Math.ceil(remaining / avgPagesPerDay);
+  if (!Number.isFinite(daysNeeded) || daysNeeded <= 0 || daysNeeded > 365) {
+    return null;
+  }
+
+  return {
+    estimatedDate: addDaysYmd(referenceDate, daysNeeded),
+    avgPagesPerDay,
+  };
+}
+
+export interface WeeklyBarDay {
+  date: string;
+  shortLabel: string;
+  fullLabel: string;
+  isToday: boolean;
+  pages: number;
+  hasLog: boolean;
+}
+
+export interface WeeklyReadingSummary {
+  totalPages: number;
+  maxPages: number;
+  days: WeeklyBarDay[];
+}
+
+/** Mengagregasi aktivitas membaca Senin sampai Minggu untuk minggu berjalan. */
+export function computeWeeklyReadingBars(
+  logs: readonly ProgressLog[],
+  referenceDate: string = today()
+): WeeklyReadingSummary {
+  const weekDates = getCurrentWeekDates(referenceDate);
+  const pagesByDate = aggregatePagesReadByDate(logs);
+  const activeDates = new Set<string>();
+  for (const log of logs) {
+    if (isValidYmd(log.date)) activeDates.add(log.date);
+  }
+
+  const days: WeeklyBarDay[] = weekDates.map((d) => ({
+    date: d.date,
+    shortLabel: d.shortLabel,
+    fullLabel: d.fullLabel,
+    isToday: d.isToday,
+    pages: pagesByDate[d.date] ?? 0,
+    hasLog: activeDates.has(d.date),
+  }));
+
+  const totalPages = days.reduce((sum, d) => sum + d.pages, 0);
+  const maxPages = Math.max(1, ...days.map((d) => d.pages));
+  return { totalPages, maxPages, days };
+}
+
+/** Memilih satu kutipan secara deterministik berdasarkan tanggal (utamakan favorit). */
+export function pickQuoteOfTheDay(
+  notes: readonly BookNote[],
+  referenceDate: string = today()
+): BookNote | null {
+  const quotes = notes.filter(
+    (n) => n.type === 'quote' && n.text.trim().length > 0
+  );
+  if (quotes.length === 0) return null;
+
+  const favorites = quotes.filter((q) => q.favorite);
+  const pool = [...(favorites.length > 0 ? favorites : quotes)].sort(
+    (a, b) =>
+      a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id)
+  );
+
+  let hash = 0;
+  for (let i = 0; i < referenceDate.length; i += 1) {
+    hash = (hash * 31 + referenceDate.charCodeAt(i)) >>> 0;
+  }
+
+  return pool[hash % pool.length] ?? pool[0] ?? null;
+}
+
+export interface RecentActivityItem {
+  id: string;
+  kind: 'progress' | 'note' | 'quote';
+  bookId: string;
+  bookTitle: string;
+  date: string;
+  relativeDate: string;
+  summary: string;
+  detail: string;
+}
+
+/** Menggabungkan log progres, catatan, dan kutipan terbaru (maksimal limit entri). */
+export function buildRecentActivity(
+  books: readonly Book[],
+  logs: readonly ProgressLog[],
+  notes: readonly BookNote[],
+  limit: number = 5,
+  referenceDate: string = today()
+): RecentActivityItem[] {
+  const titleMap = new Map<string, string>();
+  for (const b of books) titleMap.set(b.id, b.title);
+
+  const combined: Array<RecentActivityItem & { sortKey: string }> = [];
+
+  for (const log of logs) {
+    if (!isValidYmd(log.date)) continue;
+    const bookTitle = titleMap.get(log.bookId);
+    if (!bookTitle) continue;
+    const summary =
+      log.page !== null
+        ? `Halaman ${log.page} (${log.percent}%)${
+            log.pagesRead > 0 ? ` (+${log.pagesRead} hal.)` : ''
+          }`
+        : `Progres ${log.percent}%`;
+    combined.push({
+      id: `log_${log.id}`,
+      kind: 'progress',
+      bookId: log.bookId,
+      bookTitle,
+      date: log.date,
+      relativeDate: formatRelativeDateId(log.date, referenceDate),
+      summary,
+      detail: log.note,
+      sortKey: `${log.date}|${log.createdAt}`,
+    });
+  }
+
+  for (const note of notes) {
+    const bookTitle = titleMap.get(note.bookId);
+    if (!bookTitle) continue;
+    const localDate = toLocalYmd(new Date(note.createdAt));
+    combined.push({
+      id: `note_${note.id}`,
+      kind: note.type === 'quote' ? 'quote' : 'note',
+      bookId: note.bookId,
+      bookTitle,
+      date: localDate,
+      relativeDate: formatRelativeDateId(localDate, referenceDate),
+      summary: note.type === 'quote' ? 'Kutipan' : 'Catatan',
+      detail: note.text,
+      sortKey: `${localDate}|${note.createdAt}`,
+    });
+  }
+
+  combined.sort((a, b) => b.sortKey.localeCompare(a.sortKey));
+  return combined.slice(0, limit).map(({ sortKey: _ignored, ...rest }) => rest);
+}
+
+/** Menghasilkan satu baris konteks di header dashboard. */
+export function buildDashboardContextLine(params: {
+  totalBooks: number;
+  readingCount: number;
+  pagesToday: number;
+  loggedToday: boolean;
+  currentStreak: number;
+}): string {
+  if (params.totalBooks === 0) {
+    return 'Tambahkan buku pertamamu.';
+  }
+  if (params.loggedToday) {
+    if (params.pagesToday > 0) {
+      return `Hari ini kamu sudah membaca ${params.pagesToday} halaman.`;
+    }
+    return 'Hari ini kamu sudah mencatat progres bacaan.';
+  }
+  if (params.currentStreak > 0) {
+    return `Streak ${params.currentStreak} hari. Catat bacaan hari ini supaya tidak putus.`;
+  }
+  if (params.readingCount > 0) {
+    return 'Belum ada catatan hari ini.';
+  }
+  return 'Pilih buku berikutnya dari daftarmu.';
+}
+
+export interface FullStatsSummary {
+  goalSummary: YearlyGoalSummary;
+  pagesLast30: number;
+  streak: StreakSummary;
+  streakStatusLabel: StreakStatusLabel;
+  statusCounts: Record<BookStatus, number>;
+  weeklyBars: Array<{
+    index: number;
+    startDate: string;
+    endDate: string;
+    label: string;
+    pages: number;
+  }>;
+  maxWeeklyPages: number;
+}
+
+/** Menghitung ringkasan statistik bersama untuk StatsScreen dan Dashboard. */
+export function computeStatsSummary(
+  books: readonly Book[],
+  logs: readonly ProgressLog[],
+  yearlyGoal: YearlyGoal | null | undefined,
+  referenceDate: string = today()
+): FullStatsSummary {
+  const goalSummary = computeYearlyGoalSummary(books, yearlyGoal, referenceDate);
+  const pagesByDate = aggregatePagesReadByDate(logs);
+
+  let pagesLast30 = 0;
+  for (let i = 0; i < 30; i += 1) {
+    const d = daysAgo(i, referenceDate);
+    pagesLast30 += pagesByDate[d] ?? 0;
+  }
+
+  const streak = calculateReadingStreak(logs, referenceDate);
+  const streakStatusLabel = getStreakStatusLabel(streak);
+
+  const statusCounts: Record<BookStatus, number> = {
+    want: 0,
+    reading: 0,
+    paused: 0,
+    read: 0,
+  };
+  for (const b of books) {
+    statusCounts[b.status] += 1;
+  }
+
+  const weeklyBars: FullStatsSummary['weeklyBars'] = [];
+  for (let w = 11; w >= 0; w -= 1) {
+    const endOffset = w * 7;
+    const startOffset = endOffset + 6;
+    const startDate = daysAgo(startOffset, referenceDate);
+    const endDate = daysAgo(endOffset, referenceDate);
+    let pages = 0;
+    for (let d = endOffset; d <= startOffset; d += 1) {
+      const ymd = daysAgo(d, referenceDate);
+      pages += pagesByDate[ymd] ?? 0;
+    }
+    const shortParts = startDate.split('-');
+    const shortLabel = `${shortParts[2]}/${shortParts[1]}`;
+    weeklyBars.push({
+      index: 12 - w,
+      startDate,
+      endDate,
+      label: shortLabel,
+      pages,
+    });
+  }
+
+  const maxWeeklyPages = Math.max(1, ...weeklyBars.map((b) => b.pages));
+
+  return {
+    goalSummary,
+    pagesLast30,
+    streak,
+    streakStatusLabel,
+    statusCounts,
+    weeklyBars,
+    maxWeeklyPages,
+  };
 }

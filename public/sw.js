@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bookqu-v1';
+const CACHE_NAME = 'bookqu-v2';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -10,10 +10,12 @@ const SHELL_ASSETS = [
   '/icons/favicon-32.png',
   '/icons/favicon-48.png',
 ];
+const BUILD_ASSETS = [];
 
 self.addEventListener('install', (event) => {
+  const urls = Array.from(new Set([...SHELL_ASSETS, ...BUILD_ASSETS]));
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(urls))
   );
 });
 

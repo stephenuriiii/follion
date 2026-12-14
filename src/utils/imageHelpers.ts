@@ -2,6 +2,11 @@ const MAX_INPUT_BYTES = 15 * 1024 * 1024; // 15 MB
 const MAX_SIDE_PX = 600;
 const COMPRESS_QUALITY = 0.8;
 
+const MAX_AVATAR_BYTES = 10 * 1024 * 1024; // 10 MB
+const AVATAR_SIZE_PX = 256;
+const AVATAR_QUALITY = 0.85;
+const AVATAR_FALLBACK_BG = '#E5D3C5';
+
 export class ImageValidationError extends Error {
   constructor(message: string) {
     super(message);
@@ -81,6 +86,122 @@ export async function compressCoverImage(file: File): Promise<Blob> {
     return blob;
   } finally {
     URL.revokeObjectURL(tempUrl);
+  }
+}
+
+function isLikelyImageFile(file: File | undefined | null): file is File {
+  if (!file) return false;
+  if (file.type) return file.type.startsWith('image/');
+  return /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.name);
+}
+
+/**
+ * Memproses foto profil: validasi tipe dan ukuran (maks 10 MB), menghormati orientasi EXIF,
+ * memotong persegi dari tengah 256x256 px di atas latar beige, lalu mengompres WebP/JPEG (~0.85).
+ */
+export async function compressAvatar(file: File): Promise<Blob> {
+  if (!isLikelyImageFile(file)) {
+    throw new ImageValidationError(
+      'Berkas harus berupa gambar (JPG, PNG, atau WebP).'
+    );
+  }
+
+  if (file.size > MAX_AVATAR_BYTES) {
+    throw new ImageValidationError(
+      'Ukuran foto terlalu besar (maksimal 10 MB). Pilih foto yang lebih kecil.'
+    );
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = AVATAR_SIZE_PX;
+  canvas.height = AVATAR_SIZE_PX;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    throw new ImageValidationError('Gagal menyiapkan kanvas pemrosesan foto.');
+  }
+
+  const beigeBg =
+    typeof document !== 'undefined'
+      ? getComputedStyle(document.documentElement)
+          .getPropertyValue('--beige')
+          .trim() || AVATAR_FALLBACK_BG
+      : AVATAR_FALLBACK_BG;
+
+  ctx.fillStyle = beigeBg;
+  ctx.fillRect(0, 0, AVATAR_SIZE_PX, AVATAR_SIZE_PX);
+
+  let bitmap: ImageBitmap | null = null;
+  let tempUrl: string | null = null;
+
+  try {
+    if (typeof createImageBitmap === 'function') {
+      try {
+        bitmap = await createImageBitmap(file, {
+          imageOrientation: 'from-image',
+        });
+      } catch {
+        bitmap = null;
+      }
+    }
+
+    if (bitmap) {
+      const { width: srcW, height: srcH } = bitmap;
+      if (srcW <= 0 || srcH <= 0) {
+        throw new ImageValidationError('Dimensi foto tidak valid.');
+      }
+      const side = Math.min(srcW, srcH);
+      const sx = Math.floor((srcW - side) / 2);
+      const sy = Math.floor((srcH - side) / 2);
+      ctx.drawImage(
+        bitmap,
+        sx,
+        sy,
+        side,
+        side,
+        0,
+        0,
+        AVATAR_SIZE_PX,
+        AVATAR_SIZE_PX
+      );
+    } else {
+      tempUrl = URL.createObjectURL(file);
+      const img = await loadImageElement(tempUrl);
+      const { naturalWidth: srcW, naturalHeight: srcH } = img;
+      if (srcW <= 0 || srcH <= 0) {
+        throw new ImageValidationError('Dimensi foto tidak valid.');
+      }
+      const side = Math.min(srcW, srcH);
+      const sx = Math.floor((srcW - side) / 2);
+      const sy = Math.floor((srcH - side) / 2);
+      ctx.drawImage(
+        img,
+        sx,
+        sy,
+        side,
+        side,
+        0,
+        0,
+        AVATAR_SIZE_PX,
+        AVATAR_SIZE_PX
+      );
+    }
+
+    let blob = await canvasToBlob(canvas, 'image/webp', AVATAR_QUALITY);
+    if (!blob || blob.type !== 'image/webp') {
+      blob = await canvasToBlob(canvas, 'image/jpeg', AVATAR_QUALITY);
+    }
+
+    if (!blob) {
+      throw new ImageValidationError('Gagal mengompres foto profil.');
+    }
+
+    return blob;
+  } finally {
+    bitmap?.close();
+    if (tempUrl) {
+      URL.revokeObjectURL(tempUrl);
+    }
   }
 }
 

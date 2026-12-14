@@ -23,6 +23,7 @@ import {
   revokeManagedObjectUrl,
 } from '../utils/imageHelpers';
 import { ConfirmDialog } from './ConfirmDialog';
+import { DateField, Field, SelectField } from './FormFields';
 import { Modal } from './Modal';
 
 interface BookFormModalProps {
@@ -319,9 +320,9 @@ export function BookFormModal({
         title={isEditing ? 'Ubah Buku' : 'Tambah Buku'}
         onClose={onClose}
       >
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-5">
           <div>
-            <span className="block text-sm font-semibold text-[var(--ink-primary)] mb-1.5">
+            <span className="block text-sm font-semibold text-[var(--ink)] mb-2">
               Sampul buku
             </span>
             <div className="flex items-center gap-3">
@@ -329,16 +330,16 @@ export function BookFormModal({
                 <img
                   src={coverPreviewUrl}
                   alt="Pratinjau sampul"
-                  className="w-16 h-24 object-cover rounded-[var(--radius-sm)] border border-[var(--border-strong)] shrink-0"
+                  className="w-16 h-24 object-cover rounded-[var(--radius-sm)] border border-[var(--beige)] shrink-0"
                 />
               ) : (
-                <div className="w-16 h-24 flex items-center justify-center rounded-[var(--radius-sm)] border border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle)] text-[11px] text-[var(--ink-muted)] text-center px-1 shrink-0">
+                <div className="w-16 h-24 flex items-center justify-center rounded-[var(--radius-sm)] border border-dashed border-[var(--ink-50)] bg-[var(--beige)] text-[11px] font-medium text-[var(--ink)] text-center px-1.5 shrink-0">
                   Tanpa gambar
                 </div>
               )}
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-3">
                 <label className="btn-secondary text-sm cursor-pointer">
-                  <Upload size={16} aria-hidden="true" />
+                  <Upload size={20} strokeWidth={2} aria-hidden="true" />
                   <span>
                     {coverProcessing
                       ? 'Memproses...'
@@ -359,9 +360,9 @@ export function BookFormModal({
                     type="button"
                     onClick={handleRemoveCover}
                     disabled={saving}
-                    className="btn-secondary text-sm"
+                    className="btn-outline text-sm"
                   >
-                    <Trash2 size={16} aria-hidden="true" />
+                    <Trash2 size={20} strokeWidth={2} aria-hidden="true" />
                     <span>Hapus</span>
                   </button>
                 ) : null}
@@ -369,13 +370,7 @@ export function BookFormModal({
             </div>
           </div>
 
-          <div>
-            <label
-              htmlFor="book-title"
-              className="block text-sm font-semibold text-[var(--ink-primary)] mb-1"
-            >
-              Judul buku *
-            </label>
+          <Field id="book-title" label="Judul buku" required>
             <input
               id="book-title"
               type="text"
@@ -388,16 +383,10 @@ export function BookFormModal({
               placeholder="Contoh: Bumi Manusia"
               className="field-input"
             />
-          </div>
+          </Field>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label
-                htmlFor="book-author"
-                className="block text-sm font-semibold text-[var(--ink-primary)] mb-1"
-              >
-                Penulis
-              </label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <Field id="book-author" label="Penulis">
               <input
                 id="book-author"
                 type="text"
@@ -406,15 +395,9 @@ export function BookFormModal({
                 placeholder="Nama penulis"
                 className="field-input"
               />
-            </div>
+            </Field>
 
-            <div>
-              <label
-                htmlFor="book-pages"
-                className="block text-sm font-semibold text-[var(--ink-primary)] mb-1"
-              >
-                Jumlah halaman total
-              </label>
+            <Field id="book-pages" label="Jumlah halaman total">
               <input
                 id="book-pages"
                 type="number"
@@ -426,17 +409,11 @@ export function BookFormModal({
                 placeholder="Kosongkan jika pakai persen"
                 className="field-input"
               />
-            </div>
+            </Field>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label
-                htmlFor="book-genre"
-                className="block text-sm font-semibold text-[var(--ink-primary)] mb-1"
-              >
-                Genre
-              </label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <Field id="book-genre" label="Genre">
               <input
                 id="book-genre"
                 type="text"
@@ -445,45 +422,31 @@ export function BookFormModal({
                 placeholder="Fiksi, Sejarah, Sains..."
                 className="field-input"
               />
-            </div>
+            </Field>
 
-            <div>
-              <label
-                htmlFor="book-status"
-                className="block text-sm font-semibold text-[var(--ink-primary)] mb-1"
-              >
-                Status
-              </label>
-              <select
+            <Field id="book-status" label="Status">
+              <SelectField
                 id="book-status"
                 value={status}
                 onChange={(e) => handleStatusSelect(e.target.value as BookStatus)}
-                className="field-input"
               >
                 {STATUS_LIST.map((s) => (
                   <option key={s} value={s}>
                     {STATUS_LABELS[s]}
                   </option>
                 ))}
-              </select>
-            </div>
+              </SelectField>
+            </Field>
           </div>
 
           {status === 'read' ? (
-            <div>
-              <label
-                htmlFor="book-rating"
-                className="block text-sm font-semibold text-[var(--ink-primary)] mb-1"
-              >
-                Rating
-              </label>
-              <select
+            <Field id="book-rating" label="Rating">
+              <SelectField
                 id="book-rating"
-                value={rating ?? ''}
+                value={rating !== null ? String(rating) : ''}
                 onChange={(e) =>
                   setRating(e.target.value ? Number(e.target.value) : null)
                 }
-                className="field-input"
               >
                 <option value="">Belum diberi rating</option>
                 <option value="5">5 dari 5</option>
@@ -491,85 +454,59 @@ export function BookFormModal({
                 <option value="3">3 dari 5</option>
                 <option value="2">2 dari 5</option>
                 <option value="1">1 dari 5</option>
-              </select>
-            </div>
+              </SelectField>
+            </Field>
           ) : null}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label
-                htmlFor="book-started"
-                className="block text-sm font-semibold text-[var(--ink-primary)] mb-1"
-              >
-                Tanggal mulai
-              </label>
-              <input
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <Field id="book-started" label="Tanggal mulai">
+              <DateField
                 id="book-started"
-                type="date"
                 value={startedAt}
                 onChange={(e) => setStartedAt(e.target.value)}
-                className="field-input"
               />
-            </div>
+            </Field>
 
-            <div>
-              <label
-                htmlFor="book-finished"
-                className="block text-sm font-semibold text-[var(--ink-primary)] mb-1"
-              >
-                Tanggal selesai
-              </label>
-              <input
+            <Field id="book-finished" label="Tanggal selesai">
+              <DateField
                 id="book-finished"
-                type="date"
                 value={finishedAt}
                 onChange={(e) => setFinishedAt(e.target.value)}
-                className="field-input"
               />
-            </div>
+            </Field>
           </div>
 
-          <div>
-            <label
-              htmlFor="book-synopsis"
-              className="block text-sm font-semibold text-[var(--ink-primary)] mb-1"
-            >
-              Ringkasan atau info singkat
-            </label>
+          <Field id="book-synopsis" label="Ringkasan atau info singkat">
             <textarea
               id="book-synopsis"
               rows={3}
               value={synopsis}
               onChange={(e) => setSynopsis(e.target.value)}
               placeholder="Catatan ringkas tentang isi buku..."
-              className="field-input py-2.5"
+              className="field-input py-3"
             />
-          </div>
+          </Field>
 
-          <div className="border-t border-[var(--border-subtle)] pt-3">
+          <div className="border-t border-[var(--beige)] pt-4">
             <button
               type="button"
               onClick={() => setShowExtra((prev) => !prev)}
               aria-expanded={showExtra}
-              className="touch-target w-full flex items-center justify-between text-sm font-semibold text-[var(--ink-secondary)] bg-transparent border-0 px-1 cursor-pointer"
+              className="min-h-[48px] w-full flex items-center justify-between gap-3 px-4 rounded-[var(--radius-md)] text-sm font-semibold text-[var(--ink)] bg-[var(--beige)]/45 hover:bg-[var(--beige)] border-0 cursor-pointer transition-colors"
             >
-              <span>Info tambahan (penerbit, tahun, ISBN)</span>
+              <span className="text-left truncate">
+                Info tambahan (penerbit, tahun, ISBN)
+              </span>
               {showExtra ? (
-                <ChevronUp size={18} aria-hidden="true" />
+                <ChevronUp size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
               ) : (
-                <ChevronDown size={18} aria-hidden="true" />
+                <ChevronDown size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
               )}
             </button>
 
             {showExtra ? (
-              <div className="mt-3 space-y-3">
-                <div>
-                  <label
-                    htmlFor="book-publisher"
-                    className="block text-sm font-semibold text-[var(--ink-primary)] mb-1"
-                  >
-                    Penerbit
-                  </label>
+              <div className="mt-4 space-y-5">
+                <Field id="book-publisher" label="Penerbit">
                   <input
                     id="book-publisher"
                     type="text"
@@ -577,15 +514,9 @@ export function BookFormModal({
                     onChange={(e) => setPublisher(e.target.value)}
                     className="field-input"
                   />
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label
-                      htmlFor="book-year"
-                      className="block text-sm font-semibold text-[var(--ink-primary)] mb-1"
-                    >
-                      Tahun terbit
-                    </label>
+                </Field>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <Field id="book-year" label="Tahun terbit">
                     <input
                       id="book-year"
                       type="number"
@@ -596,14 +527,8 @@ export function BookFormModal({
                       onChange={(e) => setYearInput(e.target.value)}
                       className="field-input"
                     />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="book-isbn"
-                      className="block text-sm font-semibold text-[var(--ink-primary)] mb-1"
-                    >
-                      ISBN
-                    </label>
+                  </Field>
+                  <Field id="book-isbn" label="ISBN">
                     <input
                       id="book-isbn"
                       type="text"
@@ -611,22 +536,19 @@ export function BookFormModal({
                       onChange={(e) => setIsbn(e.target.value)}
                       className="field-input"
                     />
-                  </div>
+                  </Field>
                 </div>
               </div>
             ) : null}
           </div>
 
           {errorMsg ? (
-            <p
-              role="alert"
-              className="text-sm px-3 py-2 rounded-[var(--radius-sm)] bg-[var(--danger-bg)] text-[var(--danger-ink)] border border-[var(--danger-border)] m-0"
-            >
+            <p role="alert" className="alert-banner-terracotta m-0 font-semibold">
               {errorMsg}
             </p>
           ) : null}
 
-          <div className="flex items-center justify-end gap-2.5 pt-2">
+          <div className="flex items-center justify-end gap-3 pt-3">
             <button
               type="button"
               onClick={onClose}

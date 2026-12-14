@@ -63,6 +63,11 @@ export interface UserProfile {
   onboarded: boolean;
 }
 
+export interface UserAvatar {
+  blob: Blob;
+  updatedAt: string;
+}
+
 export interface YearlyGoal {
   year: number;
   target: number;
@@ -70,6 +75,7 @@ export interface YearlyGoal {
 
 export interface SettingsMap {
   profile: UserProfile;
+  avatar: UserAvatar;
   yearlyGoal: YearlyGoal;
   storagePersisted: boolean;
   legacyMigrated: boolean;

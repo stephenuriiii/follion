@@ -1,29 +1,61 @@
 import { useEffect, useState } from 'react';
+import type { BookStatus } from '../types';
 
 export type AppRoute =
-  | { name: 'books' }
-  | { name: 'book-detail'; bookId: string }
+  | { name: 'dashboard' }
+  | { name: 'books'; initialStatus?: BookStatus }
+  | { name: 'book-detail'; bookId: string; initialTab?: 'history' | 'notes' }
   | { name: 'journal' }
   | { name: 'stats' }
   | { name: 'profile' };
 
+const VALID_STATUSES: readonly BookStatus[] = ['want', 'reading', 'paused', 'read'];
+
+let inAppNavigationDepth = 0;
+
 export function parseHashRoute(rawHash: string): AppRoute {
-  const path = rawHash.replace(/^#/, '') || '/';
+  const withoutHash = rawHash.replace(/^#/, '') || '/';
+  const qIndex = withoutHash.indexOf('?');
+  const path = qIndex >= 0 ? withoutHash.slice(0, qIndex) : withoutHash;
+  const search = qIndex >= 0 ? withoutHash.slice(qIndex + 1) : '';
+  const params = new URLSearchParams(search);
+
+  if (path === '/books') {
+    const rawStatus = params.get('status');
+    const initialStatus = VALID_STATUSES.includes(rawStatus as BookStatus)
+      ? (rawStatus as BookStatus)
+      : undefined;
+    return { name: 'books', initialStatus };
+  }
   if (path === '/journal') return { name: 'journal' };
   if (path === '/stats') return { name: 'stats' };
   if (path === '/profile') return { name: 'profile' };
   if (path.startsWith('/book/')) {
     const bookId = decodeURIComponent(path.slice('/book/'.length)).trim();
-    if (bookId) return { name: 'book-detail', bookId };
+    if (bookId) {
+      const tabParam = params.get('tab');
+      const initialTab = tabParam === 'notes' ? 'notes' : undefined;
+      return { name: 'book-detail', bookId, initialTab };
+    }
   }
-  return { name: 'books' };
+  return { name: 'dashboard' };
 }
 
 export function navigate(path: string): void {
-  const normalized = path.startsWith('#') ? path : `#${path.startsWith('/') ? path : `/${path}`}`;
+  const normalized = path.startsWith('#')
+    ? path
+    : `#${path.startsWith('/') ? path : `/${path}`}`;
   if (window.location.hash !== normalized) {
     window.location.hash = normalized;
   }
+}
+
+export function goBackOrFallback(fallbackPath: string = '/books'): void {
+  if (inAppNavigationDepth > 0 && window.history.length > 1) {
+    window.history.back();
+    return;
+  }
+  navigate(fallbackPath);
 }
 
 export function useHashRoute(): AppRoute {
@@ -33,6 +65,7 @@ export function useHashRoute(): AppRoute {
 
   useEffect(() => {
     const onHashChange = () => {
+      inAppNavigationDepth += 1;
       setRoute(parseHashRoute(window.location.hash));
     };
     window.addEventListener('hashchange', onHashChange);

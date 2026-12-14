@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { getCover } from '../db/indexedDB';
-import { getCoverPaletteColor, getTitleInitials } from '../utils/bookHelpers';
+import {
+  getCoverPlaceholderColors,
+  getTitleInitials,
+} from '../utils/bookHelpers';
 import {
   createManagedObjectUrl,
   revokeManagedObjectUrl,
@@ -64,12 +67,12 @@ export function CoverImage({
         src={objectUrl}
         alt={`Sampul ${title}`}
         loading="lazy"
-        className={`object-cover bg-[var(--surface-subtle)] border border-[var(--border-subtle)] rounded-[var(--radius-sm)] ${className}`}
+        className={`object-cover bg-[var(--beige)] border border-[var(--beige)] rounded-[var(--radius-sm)] ${className}`}
       />
     );
   }
 
-  const bgColor = getCoverPaletteColor(title);
+  const colors = getCoverPlaceholderColors(title);
   const initials = getTitleInitials(title);
   const initialSizeClass =
     size === 'sm' ? 'text-xs' : size === 'lg' ? 'text-2xl' : 'text-lg';
@@ -77,14 +80,20 @@ export function CoverImage({
   return (
     <div
       aria-label={`Sampul ${title} tanpa gambar`}
-      style={{ backgroundColor: bgColor }}
-      className={`flex flex-col items-center justify-center p-2 text-center border border-[var(--border-strong)] rounded-[var(--radius-sm)] text-[var(--ink-primary)] select-none overflow-hidden ${className}`}
+      style={{
+        backgroundColor: colors.bg,
+        color: colors.text,
+        borderColor: colors.border,
+      }}
+      className={`flex flex-col items-center justify-center p-2 text-center border rounded-[var(--radius-sm)] select-none overflow-hidden ${className}`}
     >
-      <span className={`font-bold tracking-tight leading-none ${initialSizeClass}`}>
+      <span
+        className={`font-serif font-bold tracking-tight leading-none ${initialSizeClass}`}
+      >
         {initials}
       </span>
       {size !== 'sm' ? (
-        <span className="mt-1.5 text-[11px] font-medium leading-tight line-clamp-2 break-words opacity-85">
+        <span className="mt-1.5 text-[11px] font-medium leading-tight line-clamp-2 break-words opacity-90">
           {title || 'Tanpa Judul'}
         </span>
       ) : null}
