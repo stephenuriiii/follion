@@ -5,60 +5,89 @@ import sharp from 'sharp';
 const ROOT = process.cwd();
 const SRC_ICON = path.join(ROOT, 'assets', 'icon.png');
 const OUT_DIR = path.join(ROOT, 'public', 'icons');
-const THEME_COLOR = '#FAF6F2';
+
+/**
+ * Mengambil rata-rata warna tepi lingkaran yang buram (opaque) dari ikon sumber
+ * sebagai pengisi solid gelap untuk sudut ikon non-transparan.
+ */
+async function sampleDarkEdgeColor(srcPath) {
+  const { data, info } = await sharp(srcPath)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  const w = info.width;
+  const h = info.height;
+  const alphaAt = (x, y) => data[(y * w + x) * 4 + 3];
+
+  let sumR = 0;
+  let sumG = 0;
+  let sumB = 0;
+  let count = 0;
+
+  for (let y = 1; y < h - 1; y += 1) {
+    for (let x = 1; x < w - 1; x += 1) {
+      const idx = (y * w + x) * 4;
+      const a = data[idx + 3];
+      if (a < 250) continue;
+
+      if (
+        alphaAt(x - 1, y) < 200 ||
+        alphaAt(x + 1, y) < 200 ||
+        alphaAt(x, y - 1) < 200 ||
+        alphaAt(x, y + 1) < 200
+      ) {
+        sumR += data[idx];
+        sumG += data[idx + 1];
+        sumB += data[idx + 2];
+        count += 1;
+      }
+    }
+  }
+
+  if (count === 0) {
+    return { r: 31, g: 26, b: 26 };
+  }
+
+  return {
+    r: Math.round(sumR / count),
+    g: Math.round(sumG / count),
+    b: Math.round(sumB / count),
+  };
+}
 
 async function main() {
   await fs.mkdir(OUT_DIR, { recursive: true });
+  const edgeBg = await sampleDarkEdgeColor(SRC_ICON);
 
-  // Icon 192 dan 512 (any): lanczos3, pertahankan transparansi
-  await sharp(SRC_ICON)
-    .resize(192, 192, { kernel: sharp.kernel.lanczos3, fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-    .png()
-    .toFile(path.join(OUT_DIR, 'icon-192.png'));
+  // Ikon berlatar transparan: hanya resize dari sumber tunggal tanpa padding/latar
+  for (const [size, filename] of [
+    [32, 'favicon-32.png'],
+    [48, 'favicon-48.png'],
+    [192, 'icon-192.png'],
+    [512, 'icon-512.png'],
+  ]) {
+    await sharp(SRC_ICON)
+      .resize(size, size, { kernel: sharp.kernel.lanczos3 })
+      .png()
+      .toFile(path.join(OUT_DIR, filename));
+  }
 
-  await sharp(SRC_ICON)
-    .resize(512, 512, { kernel: sharp.kernel.lanczos3, fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-    .png()
-    .toFile(path.join(OUT_DIR, 'icon-512.png'));
+  // Ikon non-transparan: memenuhi kanvas 100% tanpa padding, sudut diisi warna tepi gelap
+  for (const [size, filename] of [
+    [180, 'apple-touch-icon.png'],
+    [512, 'icon-maskable-512.png'],
+  ]) {
+    await sharp(SRC_ICON)
+      .resize(size, size, { kernel: sharp.kernel.lanczos3 })
+      .flatten({ background: edgeBg })
+      .png()
+      .toFile(path.join(OUT_DIR, filename));
+  }
 
-  // Maskable 512: ikon ~80% kanvas (410px) di tengah di atas latar solid warna tema, tanpa transparansi
-  const safeSize = Math.round(512 * 0.8);
-  const innerBuf = await sharp(SRC_ICON)
-    .resize(safeSize, safeSize, { kernel: sharp.kernel.lanczos3, fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-    .png()
-    .toBuffer();
-
-  await sharp({
-    create: {
-      width: 512,
-      height: 512,
-      channels: 3,
-      background: THEME_COLOR,
-    },
-  })
-    .composite([{ input: innerBuf, gravity: 'center' }])
-    .png()
-    .toFile(path.join(OUT_DIR, 'icon-maskable-512.png'));
-
-  // Apple touch icon 180: ratakan (flatten) di atas latar solid warna tema
-  await sharp(SRC_ICON)
-    .resize(180, 180, { kernel: sharp.kernel.lanczos3, fit: 'contain', background: THEME_COLOR })
-    .flatten({ background: THEME_COLOR })
-    .png()
-    .toFile(path.join(OUT_DIR, 'apple-touch-icon.png'));
-
-  // Favicon PNG 32x32 dan 48x48
-  await sharp(SRC_ICON)
-    .resize(32, 32, { kernel: sharp.kernel.lanczos3, fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-    .png()
-    .toFile(path.join(OUT_DIR, 'favicon-32.png'));
-
-  await sharp(SRC_ICON)
-    .resize(48, 48, { kernel: sharp.kernel.lanczos3, fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-    .png()
-    .toFile(path.join(OUT_DIR, 'favicon-48.png'));
-
-  console.log('Ikon PWA berhasil dibuat di public/icons');
+  console.log(
+    `Ikon PWA berhasil dibuat di public/icons (latar tepi solid rgb(${edgeBg.r}, ${edgeBg.g}, ${edgeBg.b}))`
+  );
 }
 
 main().catch((err) => {

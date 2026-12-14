@@ -253,11 +253,12 @@ bookqu/
 
 ## Revisi 4 - Follion
 
-Sedang dikerjakan: F2 Ikon aplikasi
+Sedang dikerjakan: F3 Token ukuran ringkas
 
 - [x] F1 Ganti nama ke Follion
   - Mengganti nama aplikasi menjadi Follion di `index.html`, `manifest.json`, `package.json`, `package-lock.json`, `sw.js` (`follion-v1`), `Onboarding.tsx`, `BottomNav.tsx`, `ProfileScreen.tsx` (ekspor `follion-backup-*.json` dan `follion-data-*.xlsx`, sambil tetap menerima cadangan lama `bookqu`), dan `indexedDB.ts` tanpa mengubah `bookqu-db` maupun store.
-- [ ] F2 Ikon aplikasi
+- [x] F2 Ikon aplikasi
+  - Memeriksa alpha `assets/icon.png` (bersih tanpa tepi terang; batas piksel buram rata-rata `rgb(93, 91, 93)`), memperbarui `scripts/make-icons.mjs` agar ikon transparan hanya di-resize dan `apple-touch-icon.png` serta `icon-maskable-512.png` penuh 100% berlatar sudut solid gelap `rgb(93, 91, 93)`, serta menghapus `border-radius` di splash `index.html`.
 - [ ] F3 Token ukuran ringkas
 - [ ] F4 Bottom tab bar
 - [ ] F5a Ringkas: Dashboard
