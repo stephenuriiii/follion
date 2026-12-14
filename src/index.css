@@ -359,8 +359,29 @@
   }
 
   .field-input::placeholder {
-    color: var(--ink-65);
+    color: var(--ink-70);
+    opacity: 1;
     text-overflow: ellipsis;
+  }
+
+  .field-input:disabled,
+  .field select:disabled,
+  .field input[type="date"]:disabled,
+  .field-search-input:disabled {
+    background-color: var(--beige);
+    color: var(--ink-70);
+    cursor: not-allowed;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-text-fill-color: var(--ink);
+    -webkit-box-shadow: 0 0 0 1000px var(--cream) inset;
+    caret-color: var(--ink);
+    transition: background-color 9999s ease-out 0s;
   }
 
   .field select,
@@ -426,7 +447,8 @@
   }
 
   .field-search-input::placeholder {
-    color: var(--ink-65);
+    color: var(--ink-70);
+    opacity: 1;
     text-overflow: ellipsis;
   }
 

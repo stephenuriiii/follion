@@ -253,7 +253,7 @@ bookqu/
 
 ## Revisi 4 - Follion
 
-Sedang dikerjakan: F6 Audit keterbacaan teks
+Sedang dikerjakan: F7 README.md
 
 - [x] F1 Ganti nama ke Follion
   - Mengganti nama aplikasi menjadi Follion di `index.html`, `manifest.json`, `package.json`, `package-lock.json`, `sw.js` (`follion-v1`), `Onboarding.tsx`, `BottomNav.tsx`, `ProfileScreen.tsx` (ekspor `follion-backup-*.json` dan `follion-data-*.xlsx`, sambil tetap menerima cadangan lama `bookqu`), dan `indexedDB.ts` tanpa mengubah `bookqu-db` maupun store.
@@ -277,6 +277,7 @@ Sedang dikerjakan: F6 Audit keterbacaan teks
   - Meringkas `ProfileScreen.tsx`, `Onboarding.tsx`, dan `AvatarPicker.tsx` (avatar `64px`, ikon aplikasi apa adanya di Onboarding, tanpa kotak dalam kotak, kondisi disabled non-opacity, jarak form F3); diperiksa lewat screenshot 360px dan 1280px.
 - [x] F5g Ringkas: semua modal, dialog, banner
   - Meringkas `Modal.tsx` (`max-w-[420px]`, padding `16px`), `ConfirmDialog.tsx`, `BookFormModal.tsx`, `NoteFormModal.tsx`, `ProgressLogModal.tsx`, modal reset/impor di `ProfileScreen.tsx`, serta banner `App.tsx` dengan footer aksi sticky agar tetap terjangkau saat keyboard muncul; menghapus `font-size: 14px` pada `html` di `src/index.css` agar `1rem = 16px` (`text-xs` 12px, `text-sm` 14px, `p-4` 16px), lalu diperiksa lewat screenshot 360px, 360x420px, dan 1280px.
-- [ ] F6 Audit keterbacaan teks
+- [x] F6 Audit keterbacaan teks
+  - Menambahkan `<meta name="color-scheme" content="light" />` di `index.html`, aturan `:disabled`, `:-webkit-autofill`, dan `::placeholder` (`--ink-70`) di `src/index.css`, serta memverifikasi seluruh rute, modal, dan dialog pada lebar 360px dan 1280px via Chrome headless (CDP) dengan konversi warna canvas (0 pelanggaran kontras).
 - [ ] F7 README.md
 - [ ] F8 Verifikasi akhir
