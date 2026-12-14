@@ -991,16 +991,16 @@ export function ProfileScreen({
         onClose={() => {
           if (!importing) setPendingImport(null);
         }}
-        maxWidthClass="max-w-md"
+        maxWidthClass="max-w-[420px]"
       >
         {pendingImport ? (
-          <div className="space-y-6">
+          <div className="space-y-4">
             <p className="text-sm text-[var(--ink-70)] m-0 leading-relaxed">
               Ditemukan <strong>{pendingImport.books.length}</strong> buku,{' '}
               <strong>{pendingImport.progressLogs.length}</strong> log progres, dan{' '}
               <strong>{pendingImport.notes.length}</strong> catatan di dalam berkas.
             </p>
-            <div className="space-y-3">
+            <div className="space-y-2">
               <button
                 type="button"
                 disabled={importing}
@@ -1038,7 +1038,7 @@ export function ProfileScreen({
         }}
         maxWidthClass="max-w-sm"
       >
-        <div className="space-y-5">
+        <div className="space-y-4">
           <p className="text-sm text-[var(--ink-70)] m-0 leading-relaxed">
             Semua data lokal akan dihapus permanen. Ketik <strong>{RESET_CONFIRM_WORD}</strong> di bawah untuk melanjutkan.
           </p>
@@ -1056,7 +1056,7 @@ export function ProfileScreen({
               className="field-input"
             />
           </div>
-          <div className="flex items-center justify-end gap-3 pt-1">
+          <div className="sticky -bottom-4 bg-[var(--cream)] pt-3 pb-4 border-t border-[var(--beige)] flex items-center justify-end gap-2">
             <button
               type="button"
               disabled={resetting}

@@ -25,10 +25,10 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   return (
     <Modal open={open} title={title} onClose={onCancel} maxWidthClass="max-w-sm">
-      <p className="text-sm text-[var(--ink-70)] m-0 mb-6 leading-relaxed">
+      <p className="text-sm text-[var(--ink-70)] m-0 mb-4 leading-relaxed">
         {message}
       </p>
-      <div className="flex items-center justify-end gap-3">
+      <div className="flex items-center justify-end gap-2">
         <button
           type="button"
           onClick={onCancel}

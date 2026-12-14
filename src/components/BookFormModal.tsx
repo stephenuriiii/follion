@@ -320,9 +320,9 @@ export function BookFormModal({
         title={isEditing ? 'Ubah Buku' : 'Tambah Buku'}
         onClose={onClose}
       >
-        <form onSubmit={handleSubmit} noValidate className="space-y-5">
+        <form onSubmit={handleSubmit} noValidate className="form-stack">
           <div>
-            <span className="block text-sm font-semibold text-[var(--ink)] mb-2">
+            <span className="block text-xs font-semibold text-[var(--ink)] mb-1">
               Sampul buku
             </span>
             <div className="flex items-center gap-3">
@@ -330,16 +330,16 @@ export function BookFormModal({
                 <img
                   src={coverPreviewUrl}
                   alt="Pratinjau sampul"
-                  className="w-16 h-24 object-cover rounded-[var(--radius-sm)] border border-[var(--beige)] shrink-0"
+                  className="w-14 h-20 object-cover rounded-[var(--radius-sm)] border border-[var(--beige)] shrink-0"
                 />
               ) : (
-                <div className="w-16 h-24 flex items-center justify-center rounded-[var(--radius-sm)] border border-dashed border-[var(--ink-50)] bg-[var(--beige)] text-[11px] font-medium text-[var(--ink)] text-center px-1.5 shrink-0">
+                <div className="w-14 h-20 flex items-center justify-center rounded-[var(--radius-sm)] border border-dashed border-[var(--ink-50)] bg-[var(--beige)] text-[11px] font-medium text-[var(--ink)] text-center px-1 shrink-0">
                   Tanpa gambar
                 </div>
               )}
-              <div className="flex flex-wrap gap-3">
-                <label className="btn-secondary text-sm cursor-pointer">
-                  <Upload size={20} strokeWidth={2} aria-hidden="true" />
+              <div className="flex flex-wrap gap-2">
+                <label className="btn-secondary btn-sm cursor-pointer">
+                  <Upload size={14} strokeWidth={2} aria-hidden="true" />
                   <span>
                     {coverProcessing
                       ? 'Memproses...'
@@ -360,9 +360,9 @@ export function BookFormModal({
                     type="button"
                     onClick={handleRemoveCover}
                     disabled={saving}
-                    className="btn-outline text-sm"
+                    className="btn-outline btn-sm"
                   >
-                    <Trash2 size={20} strokeWidth={2} aria-hidden="true" />
+                    <Trash2 size={14} strokeWidth={2} aria-hidden="true" />
                     <span>Hapus</span>
                   </button>
                 ) : null}
@@ -385,7 +385,7 @@ export function BookFormModal({
             />
           </Field>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field id="book-author" label="Penulis">
               <input
                 id="book-author"
@@ -412,7 +412,7 @@ export function BookFormModal({
             </Field>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field id="book-genre" label="Genre">
               <input
                 id="book-genre"
@@ -458,7 +458,7 @@ export function BookFormModal({
             </Field>
           ) : null}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field id="book-started" label="Tanggal mulai">
               <DateField
                 id="book-started"
@@ -483,29 +483,29 @@ export function BookFormModal({
               value={synopsis}
               onChange={(e) => setSynopsis(e.target.value)}
               placeholder="Catatan ringkas tentang isi buku..."
-              className="field-input py-3"
+              className="field-input"
             />
           </Field>
 
-          <div className="border-t border-[var(--beige)] pt-4">
+          <div className="border-t border-[var(--beige)] pt-3">
             <button
               type="button"
               onClick={() => setShowExtra((prev) => !prev)}
               aria-expanded={showExtra}
-              className="min-h-[48px] w-full flex items-center justify-between gap-3 px-4 rounded-[var(--radius-md)] text-sm font-semibold text-[var(--ink)] bg-[var(--beige)]/45 hover:bg-[var(--beige)] border-0 cursor-pointer transition-colors"
+              className="touch-expand min-h-[40px] w-full flex items-center justify-between gap-2 px-3 rounded-[var(--radius-control)] text-xs font-semibold text-[var(--ink)] bg-[var(--beige)] hover:bg-[var(--beige-pressed)] border-0 cursor-pointer transition-colors"
             >
               <span className="text-left truncate">
                 Info tambahan (penerbit, tahun, ISBN)
               </span>
               {showExtra ? (
-                <ChevronUp size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
+                <ChevronUp size={16} strokeWidth={2} className="shrink-0" aria-hidden="true" />
               ) : (
-                <ChevronDown size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
+                <ChevronDown size={16} strokeWidth={2} className="shrink-0" aria-hidden="true" />
               )}
             </button>
 
             {showExtra ? (
-              <div className="mt-4 space-y-5">
+              <div className="mt-3 form-stack">
                 <Field id="book-publisher" label="Penerbit">
                   <input
                     id="book-publisher"
@@ -515,7 +515,7 @@ export function BookFormModal({
                     className="field-input"
                   />
                 </Field>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Field id="book-year" label="Tahun terbit">
                     <input
                       id="book-year"
@@ -548,7 +548,7 @@ export function BookFormModal({
             </p>
           ) : null}
 
-          <div className="flex items-center justify-end gap-3 pt-3">
+          <div className="sticky -bottom-4 bg-[var(--cream)] pt-3 pb-4 border-t border-[var(--beige)] flex items-center justify-end gap-2 mt-2">
             <button
               type="button"
               onClick={onClose}

@@ -231,9 +231,9 @@ export function ProgressLogModal({
       open={open}
       title={editingLog ? 'Ubah Log Progres' : 'Catat Progres Membaca'}
       onClose={onClose}
-      maxWidthClass="max-w-md"
+      maxWidthClass="max-w-[420px]"
     >
-      <form onSubmit={handleSubmit} noValidate className="space-y-5">
+      <form onSubmit={handleSubmit} noValidate className="form-stack">
         <Field id="log-date" label="Tanggal">
           <DateField
             id="log-date"
@@ -243,11 +243,11 @@ export function ProgressLogModal({
         </Field>
 
         <div>
-          <span className="block text-sm font-semibold text-[var(--ink)] mb-2">
+          <span className="block text-xs font-semibold text-[var(--ink)] mb-1">
             Mode pencatatan
           </span>
           {hasTotalPages ? (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -255,7 +255,7 @@ export function ProgressLogModal({
                   setErrorMsg(null);
                 }}
                 aria-pressed={mode === 'page'}
-                className={`min-h-[44px] rounded-[var(--radius-md)] border text-sm font-semibold cursor-pointer transition-colors ${
+                className={`touch-expand min-h-[34px] rounded-[var(--radius-control)] border text-xs font-semibold cursor-pointer transition-colors ${
                   mode === 'page'
                     ? 'bg-[var(--ink)] border-[var(--ink)] text-[var(--cream)]'
                     : 'bg-[var(--beige)] border-transparent text-[var(--ink)]'
@@ -270,7 +270,7 @@ export function ProgressLogModal({
                   setErrorMsg(null);
                 }}
                 aria-pressed={mode === 'percent'}
-                className={`min-h-[44px] rounded-[var(--radius-md)] border text-sm font-semibold cursor-pointer transition-colors ${
+                className={`touch-expand min-h-[34px] rounded-[var(--radius-control)] border text-xs font-semibold cursor-pointer transition-colors ${
                   mode === 'percent'
                     ? 'bg-[var(--ink)] border-[var(--ink)] text-[var(--cream)]'
                     : 'bg-[var(--beige)] border-transparent text-[var(--ink)]'
@@ -280,7 +280,7 @@ export function ProgressLogModal({
               </button>
             </div>
           ) : (
-            <p className="text-xs text-[var(--ink)] bg-[var(--beige)] rounded-[var(--radius-sm)] px-4 py-3 m-0">
+            <p className="text-xs text-[var(--ink)] bg-[var(--beige)] rounded-[var(--radius-control)] px-3 py-2.5 m-0">
               Mode Persen aktif karena jumlah halaman total belum diisi.
             </p>
           )}
@@ -313,7 +313,7 @@ export function ProgressLogModal({
 
         {preview ? (
           <div
-            className={`px-4 py-3 rounded-[var(--radius-sm)] border text-sm ${
+            className={`px-3 py-2.5 rounded-[var(--radius-control)] border text-xs ${
               preview.isCorrection
                 ? 'bg-[var(--terracotta)] text-[var(--ink)] border-[var(--ink)]'
                 : 'bg-[var(--beige)] text-[var(--ink)] border-transparent'
@@ -352,7 +352,7 @@ export function ProgressLogModal({
           </p>
         ) : null}
 
-        <div className="flex items-center justify-end gap-3 pt-3">
+        <div className="sticky -bottom-4 bg-[var(--cream)] pt-3 pb-4 border-t border-[var(--beige)] flex items-center justify-end gap-2 mt-2">
           <button
             type="button"
             onClick={onClose}

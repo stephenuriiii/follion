@@ -117,9 +117,9 @@ export function NoteFormModal({
       open={open}
       title={editingNote ? 'Ubah Catatan' : 'Tambah Catatan atau Kutipan'}
       onClose={onClose}
-      maxWidthClass="max-w-md"
+      maxWidthClass="max-w-[420px]"
     >
-      <form onSubmit={handleSubmit} noValidate className="space-y-5">
+      <form onSubmit={handleSubmit} noValidate className="form-stack">
         {!fixedBookId ? (
           <Field id="note-book-select" label="Buku">
             <SelectField
@@ -141,15 +141,15 @@ export function NoteFormModal({
         ) : null}
 
         <div>
-          <span className="block text-sm font-semibold text-[var(--ink)] mb-2">
+          <span className="block text-xs font-semibold text-[var(--ink)] mb-1">
             Jenis
           </span>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => setType('note')}
               aria-pressed={type === 'note'}
-              className={`min-h-[44px] rounded-[var(--radius-md)] border text-sm font-semibold cursor-pointer transition-colors ${
+              className={`touch-expand min-h-[34px] rounded-[var(--radius-control)] border text-xs font-semibold cursor-pointer transition-colors ${
                 type === 'note'
                   ? 'bg-[var(--ink)] border-[var(--ink)] text-[var(--cream)]'
                   : 'bg-[var(--beige)] border-transparent text-[var(--ink)]'
@@ -161,7 +161,7 @@ export function NoteFormModal({
               type="button"
               onClick={() => setType('quote')}
               aria-pressed={type === 'quote'}
-              className={`min-h-[44px] rounded-[var(--radius-md)] border text-sm font-semibold cursor-pointer transition-colors ${
+              className={`touch-expand min-h-[34px] rounded-[var(--radius-control)] border text-xs font-semibold cursor-pointer transition-colors ${
                 type === 'quote'
                   ? 'bg-[var(--ink)] border-[var(--ink)] text-[var(--cream)]'
                   : 'bg-[var(--beige)] border-transparent text-[var(--ink)]'
@@ -192,11 +192,11 @@ export function NoteFormModal({
                 ? 'Tulis kalimat yang ingin disimpan...'
                 : 'Tulis pemikiran atau ringkasan...'
             }
-            className="field-input py-3"
+            className="field-input"
           />
         </Field>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 items-end">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
           <Field id="note-page" label="Halaman (opsional)">
             <input
               id="note-page"
@@ -211,7 +211,7 @@ export function NoteFormModal({
             />
           </Field>
 
-          <label className="min-h-[48px] flex items-center gap-3 px-4 rounded-[var(--radius-md)] border border-[var(--ink-50)] bg-[var(--cream)] cursor-pointer text-sm font-semibold text-[var(--ink)]">
+          <label className="touch-expand min-h-[40px] flex items-center gap-2.5 px-3 rounded-[var(--radius-control)] border border-[var(--ink-50)] bg-[var(--cream)] cursor-pointer text-sm font-semibold text-[var(--ink)]">
             <input
               type="checkbox"
               checked={favorite}
@@ -228,7 +228,7 @@ export function NoteFormModal({
           </p>
         ) : null}
 
-        <div className="flex items-center justify-end gap-3 pt-3">
+        <div className="sticky -bottom-4 bg-[var(--cream)] pt-3 pb-4 border-t border-[var(--beige)] flex items-center justify-end gap-2 mt-2">
           <button
             type="button"
             onClick={onClose}

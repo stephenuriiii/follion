@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { X } from 'lucide-react';
 
@@ -24,7 +25,7 @@ export function Modal({
   title,
   onClose,
   children,
-  maxWidthClass = 'max-w-lg',
+  maxWidthClass = 'max-w-[420px]',
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const titleId = useId();
@@ -48,7 +49,7 @@ export function Modal({
       tween = gsap.fromTo(
         panel,
         { opacity: 0, y: 8 },
-        { opacity: 1, y: 0, duration: 0.18, ease: 'power2.out' }
+        { opacity: 1, y: 0, duration: 0.18, ease: 'power2.out', clearProps: 'transform' }
       );
     }
 
@@ -99,9 +100,9 @@ export function Modal({
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--ink-50)]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[var(--ink-50)]"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -114,12 +115,12 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`w-full ${maxWidthClass} max-h-[90dvh] overflow-y-auto bg-[var(--cream)] border border-[var(--beige)] rounded-[var(--radius-lg)] p-6 focus:outline-none`}
+        className={`w-full ${maxWidthClass} max-h-[calc(100dvh-24px)] overflow-y-auto overscroll-contain bg-[var(--cream)] border border-[var(--beige)] rounded-[var(--radius-md)] p-4 focus:outline-none`}
       >
-        <div className="flex items-center justify-between gap-3 mb-4">
+        <div className="flex items-center justify-between gap-2 mb-3">
           <h2
             id={titleId}
-            className="font-serif text-lg font-bold text-[var(--ink)] m-0"
+            className="section-title"
           >
             {title}
           </h2>
@@ -127,13 +128,14 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Tutup dialog"
-            className="touch-target inline-flex items-center justify-center rounded-[var(--radius-md)] border border-[var(--beige)] bg-[var(--cream)] text-[var(--ink)] hover:bg-[var(--beige)] cursor-pointer"
+            className="touch-expand w-8 h-8 inline-flex items-center justify-center rounded-[var(--radius-control)] border border-[var(--beige)] bg-[var(--cream)] text-[var(--ink)] hover:bg-[var(--beige)] cursor-pointer shrink-0"
           >
-            <X size={20} strokeWidth={2} aria-hidden="true" />
+            <X size={16} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

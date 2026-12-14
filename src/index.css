@@ -94,7 +94,6 @@
 
   html {
     font-family: var(--font-sans);
-    font-size: 14px;
     color: var(--ink);
     background-color: var(--cream);
     -webkit-text-size-adjust: 100%;

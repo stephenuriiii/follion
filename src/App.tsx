@@ -175,7 +175,7 @@ export function App() {
           {hasSwUpdate ? (
             <div
               role="status"
-              className="mb-6 alert-banner flex flex-wrap items-center justify-between gap-3"
+              className="mb-4 alert-banner flex flex-wrap items-center justify-between gap-2.5"
             >
               <div className="text-sm text-[var(--ink)]">
                 <strong>Versi baru tersedia.</strong>{' '}
@@ -184,7 +184,7 @@ export function App() {
               <button
                 type="button"
                 onClick={handleApplyUpdate}
-                className="btn-outline text-xs"
+                className="btn-outline btn-sm"
               >
                 Muat Ulang
               </button>
