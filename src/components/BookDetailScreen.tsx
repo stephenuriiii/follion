@@ -298,16 +298,18 @@ export function BookDetailScreen({ bookId, initialTab }: BookDetailScreenProps) 
 
   if (!book) {
     return (
-      <section className="space-y-4">
-        <button
-          type="button"
-          onClick={() => goBackOrFallback('/books')}
-          className="btn-secondary"
-        >
-          <ArrowLeft size={20} strokeWidth={2} aria-hidden="true" />
-          <span>Kembali ke Daftar Buku</span>
-        </button>
-        <div className="surface-card p-6">
+      <section className="page-stack">
+        <div>
+          <button
+            type="button"
+            onClick={() => goBackOrFallback('/books')}
+            className="btn-secondary btn-sm"
+          >
+            <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" />
+            <span>Kembali ke Daftar Buku</span>
+          </button>
+        </div>
+        <div className="surface-card">
           <p className="text-sm text-[var(--ink-70)] m-0">
             Buku tidak ditemukan atau sudah dihapus.
           </p>
@@ -317,32 +319,32 @@ export function BookDetailScreen({ bookId, initialTab }: BookDetailScreenProps) 
   }
 
   return (
-    <section ref={containerRef} className="space-y-8 lg:space-y-10">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <section ref={containerRef} className="page-stack">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => goBackOrFallback('/books')}
-          className="btn-secondary"
+          className="btn-secondary btn-sm"
         >
-          <ArrowLeft size={20} strokeWidth={2} aria-hidden="true" />
+          <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" />
           <span>Kembali</span>
         </button>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setEditBookOpen(true)}
-            className="btn-secondary"
+            className="btn-secondary btn-sm"
           >
-            <Edit3 size={20} strokeWidth={2} aria-hidden="true" />
+            <Edit3 size={14} strokeWidth={2} aria-hidden="true" />
             <span>Ubah</span>
           </button>
           <button
             type="button"
             onClick={() => setDeleteBookConfirmOpen(true)}
-            className="btn-danger"
+            className="btn-danger btn-sm"
           >
-            <Trash2 size={20} strokeWidth={2} aria-hidden="true" />
+            <Trash2 size={14} strokeWidth={2} aria-hidden="true" />
             <span>Hapus</span>
           </button>
         </div>
@@ -354,30 +356,30 @@ export function BookDetailScreen({ bookId, initialTab }: BookDetailScreenProps) 
         </p>
       ) : null}
 
-      <div className="surface-card p-5 sm:p-6 space-y-6">
-        <div className="flex flex-col sm:flex-row gap-5 sm:gap-6">
+      <div className="surface-card space-y-4">
+        <div className="flex flex-col sm:flex-row gap-4">
           <CoverImage
             bookId={book.id}
             title={book.title}
             refreshKey={coverVersion}
             size="lg"
-            className="w-32 sm:w-36 aspect-[2/3] shrink-0 mx-auto sm:mx-0"
+            className="w-24 sm:w-28 aspect-[2/3] shrink-0 mx-auto sm:mx-0"
           />
 
-          <div className="min-w-0 flex-1 space-y-4">
+          <div className="min-w-0 flex-1 space-y-3">
             <div>
-              <div className="mb-2">
+              <div className="mb-1.5">
                 <StatusBadge status={book.status} />
               </div>
-              <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ink)] m-0 leading-snug">
+              <h1 className="page-title leading-snug">
                 {book.title}
               </h1>
-              <p className="text-sm text-[var(--ink-70)] m-0 mt-1">
+              <p className="text-sm text-[var(--ink-70)] m-0 mt-0.5">
                 {book.author || 'Penulis tidak diketahui'}
               </p>
             </div>
 
-            <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3 text-xs m-0 pt-1">
+            <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-2 text-xs m-0 pt-0.5">
               {book.genre ? (
                 <div>
                   <dt className="text-[var(--ink-70)] font-semibold">Genre</dt>
@@ -437,17 +439,17 @@ export function BookDetailScreen({ bookId, initialTab }: BookDetailScreenProps) 
             </dl>
 
             {book.synopsis ? (
-              <p className="text-sm text-[var(--ink-70)] m-0 pt-1 whitespace-pre-line leading-relaxed">
+              <p className="text-sm text-[var(--ink-70)] m-0 pt-0.5 whitespace-pre-line leading-relaxed">
                 {book.synopsis}
               </p>
             ) : null}
           </div>
         </div>
 
-        <div className="border-t border-[var(--beige)] pt-5 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="space-y-2 flex-1 min-w-[200px]">
-              <div className="flex items-center justify-between text-sm font-semibold text-[var(--ink)] tabular-nums">
+        <div className="border-t border-[var(--beige)] pt-3 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-1.5 flex-1 min-w-[180px]">
+              <div className="flex items-center justify-between text-xs font-semibold text-[var(--ink)] tabular-nums">
                 <span>
                   {book.totalPages
                     ? `Halaman ${book.currentPage} dari ${book.totalPages}`
@@ -455,7 +457,7 @@ export function BookDetailScreen({ bookId, initialTab }: BookDetailScreenProps) 
                 </span>
                 <span>{book.percent}%</span>
               </div>
-              <div className="w-full h-2.5 rounded-[var(--radius-full)] bg-[var(--beige)] overflow-hidden">
+              <div className="w-full h-2 rounded-[var(--radius-full)] bg-[var(--beige)] overflow-hidden">
                 <div
                   className="h-full bg-[var(--ink)]"
                   style={{ width: `${book.percent}%` }}
@@ -471,19 +473,19 @@ export function BookDetailScreen({ bookId, initialTab }: BookDetailScreenProps) 
               }}
               className="btn-primary"
             >
-              <Plus size={20} strokeWidth={2} aria-hidden="true" />
+              <Plus size={16} strokeWidth={2} aria-hidden="true" />
               <span>Catat Progres</span>
             </button>
           </div>
 
           <div>
-            <span className="block text-xs font-semibold text-[var(--ink-70)] mb-2">
+            <span className="block text-xs font-semibold text-[var(--ink-70)] mb-1">
               Ubah status buku
             </span>
             <div
               role="group"
               aria-label="Pilih status buku"
-              className="grid grid-cols-2 sm:grid-cols-4 gap-3"
+              className="grid grid-cols-2 sm:grid-cols-4 gap-2"
             >
               {STATUS_ORDER.map((s) => {
                 const active = book.status === s;
@@ -493,7 +495,7 @@ export function BookDetailScreen({ bookId, initialTab }: BookDetailScreenProps) 
                     type="button"
                     onClick={() => handleSelectStatus(s)}
                     aria-pressed={active}
-                    className={`min-h-[44px] px-3 rounded-[var(--radius-md)] border text-sm font-semibold cursor-pointer transition-colors ${
+                    className={`touch-expand min-h-[34px] px-3 rounded-[var(--radius-control)] border text-xs font-semibold cursor-pointer transition-colors ${
                       active
                         ? 'bg-[var(--ink)] border-[var(--ink)] text-[var(--cream)]'
                         : 'bg-[var(--beige)] border-transparent text-[var(--ink)] hover:bg-[var(--beige-pressed)]'
@@ -508,18 +510,18 @@ export function BookDetailScreen({ bookId, initialTab }: BookDetailScreenProps) 
         </div>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-3">
         <div
           role="tablist"
           aria-label="Detail bacaan"
-          className="flex gap-3 border-b border-[var(--beige)] pb-3"
+          className="flex gap-2 border-b border-[var(--beige)] pb-2.5"
         >
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'history'}
             onClick={() => setActiveTab('history')}
-            className={`min-h-[44px] px-5 rounded-[var(--radius-md)] border text-sm font-semibold cursor-pointer tabular-nums transition-colors ${
+            className={`touch-expand min-h-[34px] px-4 rounded-[var(--radius-control)] border text-xs font-semibold cursor-pointer tabular-nums transition-colors ${
               activeTab === 'history'
                 ? 'bg-[var(--ink)] border-[var(--ink)] text-[var(--cream)]'
                 : 'bg-[var(--beige)] border-transparent text-[var(--ink)] hover:bg-[var(--beige-pressed)]'
@@ -532,7 +534,7 @@ export function BookDetailScreen({ bookId, initialTab }: BookDetailScreenProps) 
             role="tab"
             aria-selected={activeTab === 'notes'}
             onClick={() => setActiveTab('notes')}
-            className={`min-h-[44px] px-5 rounded-[var(--radius-md)] border text-sm font-semibold cursor-pointer tabular-nums transition-colors ${
+            className={`touch-expand min-h-[34px] px-4 rounded-[var(--radius-control)] border text-xs font-semibold cursor-pointer tabular-nums transition-colors ${
               activeTab === 'notes'
                 ? 'bg-[var(--ink)] border-[var(--ink)] text-[var(--cream)]'
                 : 'bg-[var(--beige)] border-transparent text-[var(--ink)] hover:bg-[var(--beige-pressed)]'
@@ -543,9 +545,9 @@ export function BookDetailScreen({ bookId, initialTab }: BookDetailScreenProps) 
         </div>
 
         {activeTab === 'history' ? (
-          <div role="tabpanel" className="space-y-4">
+          <div role="tabpanel" className="space-y-3">
             {groupedLogs.length === 0 ? (
-              <div className="surface-card p-6 text-center space-y-4">
+              <div className="surface-card text-center space-y-3 py-5">
                 <p className="text-sm text-[var(--ink-70)] m-0">
                   Belum ada riwayat progres untuk buku ini.
                 </p>
@@ -557,19 +559,19 @@ export function BookDetailScreen({ bookId, initialTab }: BookDetailScreenProps) 
                   }}
                   className="btn-primary"
                 >
-                  <Plus size={20} strokeWidth={2} aria-hidden="true" />
+                  <Plus size={16} strokeWidth={2} aria-hidden="true" />
                   <span>Catat Progres Pertama</span>
                 </button>
               </div>
             ) : (
               groupedLogs.map((group) => (
-                <div key={group.date} className="surface-card p-4 sm:p-5 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--beige)] pb-3">
-                    <h2 className="text-sm font-bold text-[var(--ink)] m-0">
+                <div key={group.date} className="surface-card space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--beige)] pb-2">
+                    <h2 className="text-xs font-bold text-[var(--ink)] m-0">
                       {formatDateId(group.date, 'long')}
                     </h2>
                     {group.totalPagesRead > 0 ? (
-                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-[var(--radius-sm)] bg-[var(--beige)] text-[var(--ink)] tabular-nums">
+                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-[var(--radius-sm)] bg-[var(--beige)] text-[var(--ink)] tabular-nums">
                         +{group.totalPagesRead} halaman
                       </span>
                     ) : null}
@@ -579,9 +581,9 @@ export function BookDetailScreen({ bookId, initialTab }: BookDetailScreenProps) 
                     {group.items.map((item) => (
                       <li
                         key={item.id}
-                        className="py-3 first:pt-0 last:pb-0 flex flex-wrap items-start justify-between gap-3"
+                        className="py-2.5 first:pt-0 last:pb-0 flex flex-wrap items-start justify-between gap-2.5"
                       >
-                        <div className="min-w-0 flex-1 space-y-1">
+                        <div className="min-w-0 flex-1 space-y-0.5">
                           <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-[var(--ink)] tabular-nums">
                             <span>
                               {item.page !== null
@@ -594,19 +596,19 @@ export function BookDetailScreen({ bookId, initialTab }: BookDetailScreenProps) 
                               </span>
                             ) : null}
                             {item.isCorrection ? (
-                              <span className="text-xs font-semibold px-2 py-0.5 rounded-[var(--radius-sm)] bg-[var(--terracotta)] text-[var(--ink)] border border-[var(--ink)]">
+                              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-[var(--radius-sm)] bg-[var(--terracotta)] text-[var(--ink)] border border-[var(--ink)]">
                                 Koreksi
                               </span>
                             ) : null}
                           </div>
                           {item.note ? (
-                            <p className="text-sm text-[var(--ink-70)] m-0">
+                            <p className="text-xs text-[var(--ink-70)] m-0">
                               {item.note}
                             </p>
                           ) : null}
                         </div>
 
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2">
                           <button
                             type="button"
                             onClick={() => {
@@ -614,7 +616,7 @@ export function BookDetailScreen({ bookId, initialTab }: BookDetailScreenProps) 
                               setLogModalOpen(true);
                             }}
                             aria-label={`Ubah log ${formatDateId(item.date)}`}
-                            className="touch-target inline-flex items-center justify-center px-3 rounded-[var(--radius-md)] bg-[var(--beige)] text-[var(--ink)] hover:bg-[var(--beige-pressed)] border-0 cursor-pointer text-xs font-semibold"
+                            className="btn-secondary btn-sm"
                           >
                             Ubah
                           </button>
@@ -622,7 +624,7 @@ export function BookDetailScreen({ bookId, initialTab }: BookDetailScreenProps) 
                             type="button"
                             onClick={() => setDeletingLogTarget(item)}
                             aria-label={`Hapus log ${formatDateId(item.date)}`}
-                            className="touch-target inline-flex items-center justify-center px-3 rounded-[var(--radius-md)] border border-[var(--ink)] bg-[var(--terracotta)] text-[var(--ink)] cursor-pointer text-xs font-semibold"
+                            className="btn-danger btn-sm"
                           >
                             Hapus
                           </button>
@@ -635,9 +637,9 @@ export function BookDetailScreen({ bookId, initialTab }: BookDetailScreenProps) 
             )}
           </div>
         ) : (
-          <div role="tabpanel" className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2 py-1">
+          <div role="tabpanel" className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-1.5 py-1">
                 {(
                   [
                     { key: 'all', label: 'Semua' },
@@ -663,27 +665,27 @@ export function BookDetailScreen({ bookId, initialTab }: BookDetailScreenProps) 
                   setEditingNote(null);
                   setNoteModalOpen(true);
                 }}
-                className="btn-primary"
+                className="btn-primary btn-sm"
               >
-                <Plus size={20} strokeWidth={2} aria-hidden="true" />
+                <Plus size={16} strokeWidth={2} aria-hidden="true" />
                 <span>Tambah Catatan</span>
               </button>
             </div>
 
             {filteredNotes.length === 0 ? (
-              <div className="surface-card p-6 text-center">
+              <div className="surface-card text-center py-5">
                 <p className="text-sm text-[var(--ink-70)] m-0">
                   Belum ada catatan atau kutipan untuk filter ini.
                 </p>
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {filteredNotes.map((item) => (
-                  <article key={item.id} className="surface-card p-4 sm:p-5 space-y-3">
+                  <article key={item.id} className="surface-card space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <span
-                          className={`text-xs font-semibold px-2.5 py-0.5 rounded-[var(--radius-sm)] text-[var(--ink)] ${
+                          className={`text-[11px] font-semibold px-2 py-0.5 rounded-[var(--radius-sm)] text-[var(--ink)] ${
                             item.type === 'quote'
                               ? 'bg-[var(--terracotta)]'
                               : 'bg-[var(--beige)]'
@@ -698,7 +700,7 @@ export function BookDetailScreen({ bookId, initialTab }: BookDetailScreenProps) 
                         ) : null}
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           onClick={() => void handleToggleFavorite(item)}
@@ -706,14 +708,14 @@ export function BookDetailScreen({ bookId, initialTab }: BookDetailScreenProps) 
                           aria-label={
                             item.favorite ? 'Hapus dari favorit' : 'Tandai favorit'
                           }
-                          className={`touch-target inline-flex items-center justify-center rounded-[var(--radius-md)] border cursor-pointer ${
+                          className={`touch-expand w-[34px] h-[34px] inline-flex items-center justify-center rounded-[var(--radius-control)] border cursor-pointer ${
                             item.favorite
                               ? 'bg-[var(--terracotta)] border-[var(--ink)] text-[var(--ink)]'
                               : 'bg-[var(--cream)] border-[var(--beige)] text-[var(--ink-70)] hover:bg-[var(--beige)]'
                           }`}
                         >
                           <Star
-                            size={16}
+                            size={14}
                             strokeWidth={2}
                             fill={item.favorite ? 'currentColor' : 'none'}
                             aria-hidden="true"
@@ -725,16 +727,16 @@ export function BookDetailScreen({ bookId, initialTab }: BookDetailScreenProps) 
                             type="button"
                             onClick={() => void handleCopyText(item)}
                             aria-label="Salin kutipan"
-                            className="touch-target inline-flex items-center gap-2 px-3 rounded-[var(--radius-md)] bg-[var(--beige)] text-[var(--ink)] hover:bg-[var(--beige-pressed)] border-0 cursor-pointer text-xs font-semibold"
+                            className="btn-secondary btn-sm"
                           >
                             {copiedId === item.id ? (
                               <>
-                                <Check size={16} strokeWidth={2} aria-hidden="true" />
+                                <Check size={14} strokeWidth={2} aria-hidden="true" />
                                 <span>Tersalin</span>
                               </>
                             ) : (
                               <>
-                                <Copy size={16} strokeWidth={2} aria-hidden="true" />
+                                <Copy size={14} strokeWidth={2} aria-hidden="true" />
                                 <span>Salin</span>
                               </>
                             )}
@@ -747,7 +749,7 @@ export function BookDetailScreen({ bookId, initialTab }: BookDetailScreenProps) 
                             setEditingNote(item);
                             setNoteModalOpen(true);
                           }}
-                          className="touch-target inline-flex items-center justify-center px-3 rounded-[var(--radius-md)] bg-[var(--beige)] text-[var(--ink)] hover:bg-[var(--beige-pressed)] border-0 cursor-pointer text-xs font-semibold"
+                          className="btn-secondary btn-sm"
                         >
                           Ubah
                         </button>
@@ -755,7 +757,7 @@ export function BookDetailScreen({ bookId, initialTab }: BookDetailScreenProps) 
                         <button
                           type="button"
                           onClick={() => setDeletingNoteTarget(item)}
-                          className="touch-target inline-flex items-center justify-center px-3 rounded-[var(--radius-md)] border border-[var(--ink)] bg-[var(--terracotta)] text-[var(--ink)] cursor-pointer text-xs font-semibold"
+                          className="btn-danger btn-sm"
                         >
                           Hapus
                         </button>
