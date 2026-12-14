@@ -253,7 +253,7 @@ bookqu/
 
 ## Revisi 4 - Follion
 
-Sedang dikerjakan: F7 README.md
+Sedang dikerjakan: F8 Verifikasi akhir
 
 - [x] F1 Ganti nama ke Follion
   - Mengganti nama aplikasi menjadi Follion di `index.html`, `manifest.json`, `package.json`, `package-lock.json`, `sw.js` (`follion-v1`), `Onboarding.tsx`, `BottomNav.tsx`, `ProfileScreen.tsx` (ekspor `follion-backup-*.json` dan `follion-data-*.xlsx`, sambil tetap menerima cadangan lama `bookqu`), dan `indexedDB.ts` tanpa mengubah `bookqu-db` maupun store.
@@ -279,5 +279,6 @@ Sedang dikerjakan: F7 README.md
   - Meringkas `Modal.tsx` (`max-w-[420px]`, padding `16px`), `ConfirmDialog.tsx`, `BookFormModal.tsx`, `NoteFormModal.tsx`, `ProgressLogModal.tsx`, modal reset/impor di `ProfileScreen.tsx`, serta banner `App.tsx` dengan footer aksi sticky agar tetap terjangkau saat keyboard muncul; menghapus `font-size: 14px` pada `html` di `src/index.css` agar `1rem = 16px` (`text-xs` 12px, `text-sm` 14px, `p-4` 16px), lalu diperiksa lewat screenshot 360px, 360x420px, dan 1280px.
 - [x] F6 Audit keterbacaan teks
   - Menambahkan `<meta name="color-scheme" content="light" />` di `index.html`, aturan `:disabled`, `:-webkit-autofill`, dan `::placeholder` (`--ink-70`) di `src/index.css`, serta memverifikasi seluruh rute, modal, dan dialog pada lebar 360px dan 1280px via Chrome headless (CDP) dengan konversi warna canvas (0 pelanggaran kontras).
-- [ ] F7 README.md
+- [x] F7 README.md
+  - Menulis ulang `README.md` menjadi ~68 baris berisi penjelasan Follion, fitur utama sesuai kode, teknologi, cara menjalankan (`Node >=20`), data dan privasi, cara pasang Android/iOS, deploy Vercel, serta struktur folder tanpa emoji maupun kalimat promosi.
 - [ ] F8 Verifikasi akhir
