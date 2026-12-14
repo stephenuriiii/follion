@@ -1,0 +1,19 @@
+# Dependensi dan hasil build
+node_modules/
+dist/
+.vercel/
+
+# Environment
+.env
+.env.*
+
+# Log
+*.log
+npm-debug.log*
+
+# Editor dan sistem operasi
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+desktop.ini

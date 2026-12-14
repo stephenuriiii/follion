@@ -1,0 +1,236 @@
+@import "tailwindcss";
+
+:root {
+  /* Palet pastel utama dari pengguna */
+  --pastel-lavender: #C5ADED;
+  --pastel-pink: #FBABEB;
+  --pastel-rose: #FFC8DD;
+  --pastel-sky: #BCE0FF;
+  --pastel-blue: #A2D2FF;
+
+  /* Tinta & permukaan (kontras minimal WCAG AA, tanpa teks putih di atas pastel) */
+  --ink-primary: #2B2840;
+  --ink-secondary: #585370;
+  --ink-muted: #6C6684;
+
+  --surface-app: #FAF8F6;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #F3EFF7;
+  --surface-input: #FFFFFF;
+
+  --border-subtle: #E5DFEE;
+  --border-strong: #CBC2DA;
+
+  /* Peran status (selalu dipasangkan dengan label teks) */
+  --status-want: #BCE0FF;
+  --status-reading: #C5ADED;
+  --status-paused: #FFC8DD;
+  --status-read: #A2D2FF;
+
+  /* Aksen kontrol utama */
+  --accent-primary: #FBABEB;
+  --accent-primary-hover: #F594E2;
+  --accent-secondary: #C5ADED;
+  --theme-bg: #C5ADED;
+
+  /* Status semantik */
+  --danger-bg: #FFD6DD;
+  --danger-border: #E89AA8;
+  --danger-ink: #6E1C2C;
+  --success-bg: #DDF3E8;
+  --success-ink: #1C4D34;
+  --warning-bg: #FFF0CC;
+  --warning-ink: #5A4108;
+
+  /* Tipografi */
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Token jarak, radius, dan bayangan */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 1px 2px rgba(43, 40, 64, 0.06);
+  --shadow-md: 0 4px 12px rgba(43, 40, 64, 0.09);
+
+  /* Tata letak */
+  --nav-height: 64px;
+  --rail-width: 220px;
+  --content-max: 960px;
+  --touch-min: 44px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-sans);
+  color: var(--ink-primary);
+  background-color: var(--surface-app);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--surface-app);
+  color: var(--ink-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Fokus keyboard jelas untuk aksesibilitas */
+:focus-visible {
+  outline: 2px solid var(--ink-primary);
+  outline-offset: 2px;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Target sentuh minimal 44px untuk kontrol interaktif */
+.touch-target {
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
+  padding: 0 var(--space-4);
+  background-color: var(--accent-primary);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 100ms ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-primary-hover);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
+  padding: 0 var(--space-4);
+  background-color: var(--surface-card);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--surface-subtle);
+}
+
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
+  padding: 0 var(--space-4);
+  background-color: var(--danger-bg);
+  color: var(--danger-ink);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.surface-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.field-input {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--surface-input);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+.field-input::placeholder {
+  color: var(--ink-muted);
+}
+
+/* Tata letak responsif: bottom nav di mobile, rail samping di layar lebar */
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) calc(var(--nav-height) + var(--space-6) + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 768px) {
+  .app-shell {
+    flex-direction: row;
+  }
+
+  .app-main {
+    margin-left: var(--rail-width);
+    padding: var(--space-6) var(--space-8);
+    max-width: calc(var(--content-max) + var(--rail-width));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
