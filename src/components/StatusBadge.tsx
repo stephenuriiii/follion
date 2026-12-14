@@ -16,7 +16,7 @@ const STATUS_STYLE_CLASS: Record<BookStatus, string> = {
 export function StatusBadge({ status, className = '' }: StatusBadgeProps) {
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-[var(--radius-sm)] text-xs font-semibold leading-snug ${STATUS_STYLE_CLASS[status]} ${className}`}
+      className={`inline-flex items-center px-2 py-0.5 rounded-[var(--radius-sm)] text-[11px] font-semibold leading-tight whitespace-nowrap ${STATUS_STYLE_CLASS[status]} ${className}`}
     >
       {STATUS_LABELS[status]}
     </span>

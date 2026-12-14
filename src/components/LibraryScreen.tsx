@@ -120,29 +120,27 @@ export function LibraryScreen({ initialStatus }: LibraryScreenProps) {
   }, [books, statusFilter, debouncedQuery, sortBy]);
 
   return (
-    <section ref={containerRef} className="space-y-8 lg:space-y-10">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ink)] m-0">
-            Buku{' '}
-            <span className="font-sans text-lg font-semibold text-[var(--ink-70)] tabular-nums">
-              ({books.length})
-            </span>
-          </h1>
-        </div>
+    <section ref={containerRef} className="page-stack">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="page-title">
+          Buku{' '}
+          <span className="font-sans text-sm font-semibold text-[var(--ink-70)] tabular-nums">
+            ({books.length})
+          </span>
+        </h1>
 
         <button
           type="button"
           onClick={() => setFormOpen(true)}
           className="btn-primary"
         >
-          <Plus size={20} strokeWidth={2} aria-hidden="true" />
+          <Plus size={16} strokeWidth={2} aria-hidden="true" />
           <span>Tambah Buku</span>
         </button>
       </header>
 
       <div>
-        <div className="flex flex-col sm:flex-row gap-3">
+        <div className="flex flex-col sm:flex-row gap-2.5">
           <SearchInput
             id="library-search"
             label="Cari judul atau penulis buku"
@@ -153,7 +151,7 @@ export function LibraryScreen({ initialStatus }: LibraryScreenProps) {
             className="flex-1"
           />
 
-          <div className="sm:w-56">
+          <div className="sm:w-52">
             <label htmlFor="library-sort" className="sr-only">
               Urutkan daftar buku
             </label>
@@ -173,7 +171,7 @@ export function LibraryScreen({ initialStatus }: LibraryScreenProps) {
         <div
           role="group"
           aria-label="Filter status buku"
-          className="bleed-row flex items-center gap-2 overflow-x-auto no-scrollbar mt-2 py-1"
+          className="bleed-row flex items-center gap-1.5 overflow-x-auto no-scrollbar mt-2 py-1"
         >
           {FILTER_OPTIONS.map((opt) => {
             const active = statusFilter === opt.key;
@@ -191,7 +189,7 @@ export function LibraryScreen({ initialStatus }: LibraryScreenProps) {
           })}
         </div>
 
-        <div className="mt-4">
+        <div className="mt-3">
           {errorMsg ? (
             <div
               role="alert"
@@ -201,7 +199,7 @@ export function LibraryScreen({ initialStatus }: LibraryScreenProps) {
               <button
                 type="button"
                 onClick={() => void loadBooks()}
-                className="btn-secondary text-xs"
+                className="btn-secondary btn-sm"
               >
                 Muat Ulang
               </button>
@@ -209,11 +207,11 @@ export function LibraryScreen({ initialStatus }: LibraryScreenProps) {
           ) : null}
 
           {loading ? (
-            <p className="text-sm text-[var(--ink-70)] py-6 m-0">
+            <p className="text-sm text-[var(--ink-70)] py-4 m-0">
               Memuat daftar buku...
             </p>
           ) : books.length === 0 ? (
-            <div className="surface-card p-6 text-center space-y-4">
+            <div className="surface-card text-center space-y-3 py-5">
               <p className="text-sm text-[var(--ink-70)] m-0">
                 Belum ada buku di daftar bacaanmu.
               </p>
@@ -222,12 +220,12 @@ export function LibraryScreen({ initialStatus }: LibraryScreenProps) {
                 onClick={() => setFormOpen(true)}
                 className="btn-primary"
               >
-                <Plus size={20} strokeWidth={2} aria-hidden="true" />
+                <Plus size={16} strokeWidth={2} aria-hidden="true" />
                 <span>Tambah Buku</span>
               </button>
             </div>
           ) : filteredBooks.length === 0 ? (
-            <div className="surface-card p-6 text-center space-y-4">
+            <div className="surface-card text-center space-y-3 py-5">
               <p className="text-sm text-[var(--ink-70)] m-0">
                 Tidak ada buku yang cocok dengan pencarian atau filter.
               </p>
@@ -244,7 +242,7 @@ export function LibraryScreen({ initialStatus }: LibraryScreenProps) {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+            <div className="grid grid-cols-3 min-[600px]:grid-cols-4 min-[900px]:grid-cols-5 gap-2.5 sm:gap-3">
               {filteredBooks.map((book) => {
                 const showProgress =
                   book.status === 'reading' || book.status === 'paused';
@@ -253,25 +251,25 @@ export function LibraryScreen({ initialStatus }: LibraryScreenProps) {
                     key={book.id}
                     type="button"
                     onClick={() => navigate(`/book/${encodeURIComponent(book.id)}`)}
-                    className="surface-card p-4 text-left flex flex-col cursor-pointer hover:border-[var(--ink-50)] transition-colors"
+                    className="text-left flex flex-col bg-transparent border-0 p-0 cursor-pointer rounded-[var(--radius-sm)]"
                   >
                     <CoverImage
                       bookId={book.id}
                       title={book.title}
                       className="w-full aspect-[2/3]"
                     />
-                    <div className="min-w-0 flex-1 flex flex-col mt-3">
-                      <h2 className="font-serif text-sm font-bold text-[var(--ink)] m-0 line-clamp-2 leading-snug">
+                    <div className="min-w-0 flex-1 flex flex-col mt-1.5 w-full">
+                      <h2 className="font-serif text-xs font-bold text-[var(--ink)] m-0 line-clamp-2 leading-snug">
                         {book.title}
                       </h2>
-                      <p className="text-xs text-[var(--ink-70)] m-0 mt-1 truncate">
+                      <p className="text-[11px] text-[var(--ink-70)] m-0 mt-0.5 truncate">
                         {book.author || 'Penulis tidak diketahui'}
                       </p>
-                      <div className="mt-auto pt-2 space-y-2">
+                      <div className="mt-auto pt-1.5 space-y-1">
                         <StatusBadge status={book.status} />
                         {showProgress ? (
-                          <div className="space-y-1">
-                            <div className="w-full h-1.5 rounded-[var(--radius-full)] bg-[var(--beige)] overflow-hidden">
+                          <div className="space-y-0.5">
+                            <div className="w-full h-1 rounded-[var(--radius-full)] bg-[var(--beige)] overflow-hidden">
                               <div
                                 className="h-full bg-[var(--ink)]"
                                 style={{ width: `${book.percent}%` }}
@@ -280,7 +278,7 @@ export function LibraryScreen({ initialStatus }: LibraryScreenProps) {
                             <span className="block text-[11px] font-semibold text-[var(--ink-70)] tabular-nums">
                               {book.percent}%
                               {book.totalPages
-                                ? ` (${book.currentPage}/${book.totalPages} hal.)`
+                                ? ` (${book.currentPage}/${book.totalPages})`
                                 : ''}
                             </span>
                           </div>

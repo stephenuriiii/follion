@@ -253,7 +253,7 @@ bookqu/
 
 ## Revisi 4 - Follion
 
-Sedang dikerjakan: F5b Ringkas: Buku
+Sedang dikerjakan: F5c Ringkas: Detail Buku
 
 - [x] F1 Ganti nama ke Follion
   - Mengganti nama aplikasi menjadi Follion di `index.html`, `manifest.json`, `package.json`, `package-lock.json`, `sw.js` (`follion-v1`), `Onboarding.tsx`, `BottomNav.tsx`, `ProfileScreen.tsx` (ekspor `follion-backup-*.json` dan `follion-data-*.xlsx`, sambil tetap menerima cadangan lama `bookqu`), dan `indexedDB.ts` tanpa mengubah `bookqu-db` maupun store.
@@ -265,7 +265,8 @@ Sedang dikerjakan: F5b Ringkas: Buku
   - Mengganti `BottomNav.tsx` dengan bottom tab bar melayang tunggal di semua lebar layar (`min(calc(100% - 32px), 360px)`, tinggi `52px`, radius `18px`, latar `ink`, tab aktif bidang `terracotta` radius `12px` teks `ink`, tidak aktif `cream` 75%, ikon `18px`, label `11px`, `aria-current="page"`, transisi `150ms`) serta menghapus rail samping desktop di `src/index.css` dan mengatur padding bawah konten `80px + safe-area`.
 - [x] F5a Ringkas: Dashboard
   - Meringkas `DashboardScreen.tsx` dengan sampul hero `68px`, hitungan geser carousel `clientWidth + 12`, grafik mingguan tinggi `96px`, ubin ringkasan padat (`.stat-number` `24px`), tipografi/jarak token F3, serta diperiksa lewat screenshot 360px dan 1280px.
-- [ ] F5b Ringkas: Buku
+- [x] F5b Ringkas: Buku
+  - Meringkas `LibraryScreen.tsx`, `StatusBadge.tsx`, dan `CoverImage.tsx` dengan grid `3/4/5` kolom (`360/600/900px`), kartu sampul tanpa kotak ganda, chip `30px`, kontrol token F3, serta diperiksa lewat screenshot 360px dan 1280px.
 - [ ] F5c Ringkas: Detail Buku
 - [ ] F5d Ringkas: Jurnal
 - [ ] F5e Ringkas: Statistik

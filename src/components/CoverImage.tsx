@@ -93,7 +93,7 @@ export function CoverImage({
         {initials}
       </span>
       {size !== 'sm' ? (
-        <span className="mt-1.5 text-[11px] font-medium leading-tight line-clamp-2 break-words opacity-90">
+        <span className="mt-1.5 text-[11px] font-medium leading-tight line-clamp-2 break-words">
           {title || 'Tanpa Judul'}
         </span>
       ) : null}
