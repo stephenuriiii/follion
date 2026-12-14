@@ -75,15 +75,17 @@ export function AvatarPicker({
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-3">
         <Avatar name={name} avatarUrl={avatarUrl} size={size} />
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <label
             htmlFor={inputId}
-            className={`btn-secondary text-sm ${
-              isDisabled ? 'opacity-50 pointer-events-none' : 'cursor-pointer'
+            className={`btn-secondary btn-sm ${
+              isDisabled
+                ? 'bg-[var(--beige)] text-[var(--ink-70)] pointer-events-none'
+                : 'cursor-pointer'
             }`}
           >
             <span>
@@ -114,7 +116,7 @@ export function AvatarPicker({
                   void runRemove();
                 }
               }}
-              className="btn-outline text-sm"
+              className="btn-outline btn-sm"
             >
               Hapus foto
             </button>

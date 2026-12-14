@@ -754,12 +754,12 @@ export function ProfileScreen({
   }
 
   return (
-    <section ref={containerRef} className="space-y-8 lg:space-y-10">
+    <section ref={containerRef} className="page-stack">
       <header>
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ink)] m-0">
+        <h1 className="page-title">
           Profil & Cadangan
         </h1>
-        <p className="text-sm text-[var(--ink-70)] m-0 mt-1">
+        <p className="text-xs text-[var(--ink-70)] m-0 mt-0.5">
           Kelola identitas lokal, target tahunan, serta ekspor dan cadangan data.
         </p>
       </header>
@@ -776,105 +776,107 @@ export function ProfileScreen({
         </p>
       ) : null}
 
-      <form onSubmit={handleSaveSettings} noValidate className="surface-card p-5 sm:p-6 space-y-5">
-        <h2 className="font-serif text-base font-bold text-[var(--ink)] m-0">
+      <form onSubmit={handleSaveSettings} noValidate className="surface-card">
+        <h2 className="section-title mb-2">
           Profil dan Target
         </h2>
 
-        <AvatarPicker
-          name={name || profile.name}
-          avatarUrl={avatarUrl}
-          size={104}
-          busy={savingProfile}
-          onSelectBlob={async (blob) => {
-            const avatarRecord: UserAvatar = {
-              blob,
-              updatedAt: new Date().toISOString(),
-            };
-            await saveAvatar(avatarRecord);
-            updateAvatarInStore(avatarRecord);
-            setErrorMsg(null);
-            setStatusMsg('Foto profil diperbarui.');
-          }}
-          onRemove={async () => {
-            await deleteAvatar();
-            updateAvatarInStore(null);
-            setErrorMsg(null);
-            setStatusMsg('Foto profil dihapus.');
-          }}
-        />
+        <div className="form-stack">
+          <AvatarPicker
+            name={name || profile.name}
+            avatarUrl={avatarUrl}
+            size={64}
+            busy={savingProfile}
+            onSelectBlob={async (blob) => {
+              const avatarRecord: UserAvatar = {
+                blob,
+                updatedAt: new Date().toISOString(),
+              };
+              await saveAvatar(avatarRecord);
+              updateAvatarInStore(avatarRecord);
+              setErrorMsg(null);
+              setStatusMsg('Foto profil diperbarui.');
+            }}
+            onRemove={async () => {
+              await deleteAvatar();
+              updateAvatarInStore(null);
+              setErrorMsg(null);
+              setStatusMsg('Foto profil dihapus.');
+            }}
+          />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <Field id="profile-name" label="Nama panggilan">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Field id="profile-name" label="Nama panggilan">
+              <input
+                id="profile-name"
+                type="text"
+                maxLength={40}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Contoh: Diana"
+                className="field-input"
+              />
+            </Field>
+
+            <Field id="profile-purpose" label="Tujuan membaca">
+              <SelectField
+                id="profile-purpose"
+                value={purpose}
+                onChange={(e) => setPurpose(e.target.value as UserPurpose)}
+              >
+                {PURPOSE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </SelectField>
+            </Field>
+          </div>
+
+          <Field
+            id="profile-goal"
+            label={`Target buku tahun ${currentYear} (opsional)`}
+            className="sm:max-w-xs"
+          >
             <input
-              id="profile-name"
-              type="text"
-              maxLength={40}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Contoh: Diana"
-              className="field-input"
+              id="profile-goal"
+              type="number"
+              min={1}
+              max={9999}
+              inputMode="numeric"
+              value={goalInput}
+              onChange={(e) => setGoalInput(e.target.value)}
+              placeholder="Contoh: 24"
+              className="field-input tabular-nums"
             />
-          </Field>
-
-          <Field id="profile-purpose" label="Tujuan membaca">
-            <SelectField
-              id="profile-purpose"
-              value={purpose}
-              onChange={(e) => setPurpose(e.target.value as UserPurpose)}
-            >
-              {PURPOSE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </SelectField>
           </Field>
         </div>
 
-        <Field
-          id="profile-goal"
-          label={`Target buku tahun ${currentYear} (opsional)`}
-          className="sm:max-w-xs"
-        >
-          <input
-            id="profile-goal"
-            type="number"
-            min={1}
-            max={9999}
-            inputMode="numeric"
-            value={goalInput}
-            onChange={(e) => setGoalInput(e.target.value)}
-            placeholder="Contoh: 24"
-            className="field-input tabular-nums"
-          />
-        </Field>
-
-        <div className="pt-3">
+        <div className="form-actions">
           <button type="submit" disabled={savingProfile} className="btn-primary">
             {savingProfile ? 'Menyimpan...' : 'Simpan Pengaturan'}
           </button>
         </div>
       </form>
 
-      <div className="surface-card p-5 sm:p-6 space-y-4">
-        <h2 className="font-serif text-base font-bold text-[var(--ink)] m-0">
+      <div className="surface-card space-y-3">
+        <h2 className="section-title">
           Ekspor dan Impor Data
         </h2>
 
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => void handleExportJson()}
             disabled={exportingJson}
             className="btn-secondary"
           >
-            <Download size={20} strokeWidth={2} aria-hidden="true" />
+            <Download size={16} strokeWidth={2} aria-hidden="true" />
             <span>{exportingJson ? 'Menyiapkan JSON...' : 'Ekspor JSON'}</span>
           </button>
 
           <label className="btn-secondary cursor-pointer">
-            <Upload size={20} strokeWidth={2} aria-hidden="true" />
+            <Upload size={16} strokeWidth={2} aria-hidden="true" />
             <span>Impor JSON</span>
             <input
               type="file"
@@ -890,14 +892,14 @@ export function ProfileScreen({
             disabled={exportingExcel}
             className="btn-secondary"
           >
-            <FileSpreadsheet size={20} strokeWidth={2} aria-hidden="true" />
+            <FileSpreadsheet size={16} strokeWidth={2} aria-hidden="true" />
             <span>
               {exportingExcel ? 'Membuat Excel...' : 'Ekspor Excel (.xlsx)'}
             </span>
           </button>
         </div>
 
-        <div className="p-4 rounded-[var(--radius-md)] bg-[var(--beige)]/55 border border-[var(--beige)] space-y-2 text-xs text-[var(--ink-70)]">
+        <div className="pt-3 border-t border-[var(--beige)] space-y-1.5 text-xs text-[var(--ink-70)]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-semibold text-[var(--ink)]">
               Status penyimpanan persisten:{' '}
@@ -911,7 +913,7 @@ export function ProfileScreen({
               <button
                 type="button"
                 onClick={() => void handleRequestPersist()}
-                className="btn-outline text-xs"
+                className="btn-outline btn-sm"
               >
                 Aktifkan
               </button>
@@ -924,16 +926,16 @@ export function ProfileScreen({
       </div>
 
       {!standalone ? (
-        <div className="surface-card p-5 sm:p-6 space-y-3">
+        <div className="surface-card space-y-2">
           <div className="flex items-center gap-2">
-            <Smartphone size={18} strokeWidth={2} aria-hidden="true" />
-            <h2 className="font-serif text-base font-bold text-[var(--ink)] m-0">
+            <Smartphone size={16} strokeWidth={2} aria-hidden="true" />
+            <h2 className="section-title">
               Pasang Aplikasi
             </h2>
           </div>
 
           {hasInstallPrompt ? (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               <p className="text-sm text-[var(--ink-70)] m-0">
                 Pasang Follion di perangkat agar terbuka langsung dari layar utama dan tetap berjalan offline.
               </p>
@@ -957,8 +959,8 @@ export function ProfileScreen({
         </div>
       ) : null}
 
-      <div className="surface-card p-5 sm:p-6 space-y-4 border-[var(--terracotta)]">
-        <h2 className="font-serif text-base font-bold text-[var(--ink)] m-0">
+      <div className="surface-card space-y-2.5 border-[var(--terracotta)]">
+        <h2 className="section-title">
           Reset Data
         </h2>
         <p className="text-sm text-[var(--ink-70)] m-0">
@@ -973,13 +975,13 @@ export function ProfileScreen({
             }}
             className="btn-danger"
           >
-            <Trash2 size={20} strokeWidth={2} aria-hidden="true" />
+            <Trash2 size={16} strokeWidth={2} aria-hidden="true" />
             <span>Reset Semua Data</span>
           </button>
         </div>
       </div>
 
-      <footer className="text-xs text-[var(--ink-70)] pt-1 tabular-nums">
+      <footer className="text-xs text-[var(--ink-70)] tabular-nums">
         Follion versi {APP_VERSION}
       </footer>
 

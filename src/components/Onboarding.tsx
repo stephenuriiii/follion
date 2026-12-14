@@ -110,108 +110,116 @@ export function Onboarding({ onComplete }: OnboardingProps) {
   }
 
   return (
-    <main className="min-h-dvh bg-[var(--cream)] px-6 pt-[calc(32px+env(safe-area-inset-top,0px))] pb-[calc(32px+env(safe-area-inset-bottom,0px))] flex flex-col justify-center">
-      <div ref={containerRef} className="w-full max-w-[440px] mx-auto">
+    <main className="min-h-dvh bg-[var(--cream)] px-[var(--page-x)] pt-[calc(24px+env(safe-area-inset-top,0px))] pb-[calc(24px+env(safe-area-inset-bottom,0px))] flex flex-col justify-center">
+      <div ref={containerRef} className="w-full max-w-[400px] mx-auto">
         <header>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ink)] m-0">
+          <img
+            src="/icons/icon-192.png"
+            alt="Follion"
+            width={48}
+            height={48}
+            className="block mb-3"
+          />
+          <h1 className="page-title">
             Selamat datang di Follion
           </h1>
-          <p className="text-sm text-[var(--ink-70)] m-0 mt-2 leading-relaxed">
+          <p className="text-xs text-[var(--ink-70)] m-0 mt-1 leading-relaxed">
             Catatan bacaan pribadi yang tersimpan langsung di perangkat ini.
           </p>
         </header>
 
-        <form onSubmit={handleSubmit} noValidate className="mt-8">
-          <div>
-            <span className="block text-sm font-semibold text-[var(--ink)] mb-3">
-              Foto profil (opsional)
-            </span>
-            <AvatarPicker
-              name={name}
-              avatarUrl={avatarPreviewUrl}
-              size={64}
-              busy={submitting}
-              onSelectBlob={(blob) => replaceAvatarPreview(blob)}
-              onRemove={() => replaceAvatarPreview(null)}
-            />
-          </div>
+        <form onSubmit={handleSubmit} noValidate className="mt-5">
+          <div className="form-stack">
+            <div>
+              <span className="block text-xs font-semibold text-[var(--ink)] mb-1">
+                Foto profil (opsional)
+              </span>
+              <AvatarPicker
+                name={name}
+                avatarUrl={avatarPreviewUrl}
+                size={64}
+                busy={submitting}
+                onSelectBlob={(blob) => replaceAvatarPreview(blob)}
+                onRemove={() => replaceAvatarPreview(null)}
+              />
+            </div>
 
-          <Field
-            id="onboarding-name"
-            label="Nama panggilan"
-            className="mt-6"
-          >
-            <input
+            <Field
               id="onboarding-name"
-              type="text"
-              className="field-input"
-              placeholder="Contoh: Diana"
-              maxLength={40}
-              required
-              autoFocus
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                if (errorMsg) setErrorMsg(null);
-              }}
-              disabled={submitting}
-            />
-          </Field>
-
-          <div className="mt-8">
-            <span
-              id="onboarding-purpose-label"
-              className="block text-sm font-semibold text-[var(--ink)]"
+              label="Nama panggilan"
             >
-              Tujuan utama memakai aplikasi
-            </span>
+              <input
+                id="onboarding-name"
+                type="text"
+                className="field-input"
+                placeholder="Contoh: Diana"
+                maxLength={40}
+                required
+                autoFocus
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (errorMsg) setErrorMsg(null);
+                }}
+                disabled={submitting}
+              />
+            </Field>
 
-            <div
-              role="radiogroup"
-              aria-labelledby="onboarding-purpose-label"
-              className="mt-3 space-y-3"
-            >
-              {PURPOSE_OPTIONS.map((option) => {
-                const selected = purpose === option.value;
-                return (
-                  <label
-                    key={option.value}
-                    className={`flex items-center justify-between gap-3 min-h-[56px] p-4 rounded-[var(--radius-md)] border-2 cursor-pointer transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--ink)] has-[:focus-visible]:outline-offset-2 ${
-                      selected
-                        ? 'border-[var(--terracotta)] bg-[var(--beige)] font-semibold'
-                        : 'border-[var(--beige)] bg-[var(--cream)] hover:bg-[var(--beige)]/50'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="purpose"
-                      value={option.value}
-                      checked={selected}
-                      onChange={() => setPurpose(option.value)}
-                      disabled={submitting}
-                      className="sr-only"
-                    />
-                    <span className="text-sm text-[var(--ink)]">
-                      {option.label}
-                    </span>
-                    {selected ? (
-                      <Check
-                        size={18}
-                        strokeWidth={2.5}
-                        className="text-[var(--ink)] shrink-0"
-                        aria-hidden="true"
+            <div>
+              <span
+                id="onboarding-purpose-label"
+                className="block text-xs font-semibold text-[var(--ink)] mb-1"
+              >
+                Tujuan utama memakai aplikasi
+              </span>
+
+              <div
+                role="radiogroup"
+                aria-labelledby="onboarding-purpose-label"
+                className="space-y-2"
+              >
+                {PURPOSE_OPTIONS.map((option) => {
+                  const selected = purpose === option.value;
+                  return (
+                    <label
+                      key={option.value}
+                      className={`flex items-center justify-between gap-3 min-h-[44px] px-3 py-2 rounded-[var(--radius-control)] border cursor-pointer transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--ink)] has-[:focus-visible]:outline-offset-2 ${
+                        selected
+                          ? 'border-[var(--ink)] bg-[var(--beige)] font-semibold'
+                          : 'border-[var(--beige)] bg-[var(--cream)] hover:bg-[var(--beige)]/50'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="purpose"
+                        value={option.value}
+                        checked={selected}
+                        onChange={() => setPurpose(option.value)}
+                        disabled={submitting}
+                        className="sr-only"
                       />
-                    ) : null}
-                  </label>
-                );
-              })}
+                      <span className="text-sm text-[var(--ink)]">
+                        {option.label}
+                      </span>
+                      {selected ? (
+                        <Check
+                          size={16}
+                          strokeWidth={2.5}
+                          className="text-[var(--ink)] shrink-0"
+                          aria-hidden="true"
+                        />
+                      ) : null}
+                    </label>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
           {errorMsg ? (
             <p
               role="alert"
-              className="alert-banner-terracotta mt-6 m-0 font-semibold"
+              className="alert-banner-terracotta mt-3 m-0 font-semibold"
             >
               {errorMsg}
             </p>
@@ -220,12 +228,12 @@ export function Onboarding({ onComplete }: OnboardingProps) {
           <button
             type="submit"
             disabled={submitting}
-            className="btn-primary w-full min-h-[52px] mt-10"
+            className="btn-primary w-full form-actions"
           >
             {submitting ? 'Menyimpan...' : 'Masuk ke Follion'}
           </button>
 
-          <p className="text-xs text-[var(--ink-70)] m-0 mt-4 text-center leading-relaxed">
+          <p className="text-xs text-[var(--ink-70)] m-0 mt-3 text-center leading-relaxed">
             Seluruh data disimpan lokal di perangkat ini tanpa akun atau server.
           </p>
         </form>
