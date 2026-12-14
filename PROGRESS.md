@@ -253,7 +253,7 @@ bookqu/
 
 ## Revisi 4 - Follion
 
-Sedang dikerjakan: F5a Ringkas: Dashboard
+Sedang dikerjakan: F5b Ringkas: Buku
 
 - [x] F1 Ganti nama ke Follion
   - Mengganti nama aplikasi menjadi Follion di `index.html`, `manifest.json`, `package.json`, `package-lock.json`, `sw.js` (`follion-v1`), `Onboarding.tsx`, `BottomNav.tsx`, `ProfileScreen.tsx` (ekspor `follion-backup-*.json` dan `follion-data-*.xlsx`, sambil tetap menerima cadangan lama `bookqu`), dan `indexedDB.ts` tanpa mengubah `bookqu-db` maupun store.
@@ -263,7 +263,8 @@ Sedang dikerjakan: F5a Ringkas: Dashboard
   - Menata ulang token dan kelas terpusat di `src/index.css` (`@layer base` / `@layer components`, `--content-max: 720px`, padding halaman `14/20/24px`, kontrol `40px`/`44px` sentuh, font kontrol `14px`/`16px` sentuh, tombol `40px`/`34px`, chip `30px` dengan area sentuh `44px` via `::after`, kotak `12px`/`10px`, `.page-title` `22px`, `.section-title` `16px`, `.stat-number` `24px`, dan `color-scheme: light`) serta menyelaraskan `FormFields.tsx` (chevron `16px` di `right: 12px`, `padding` `12px`/`36px`, jarak label `4px`).
 - [x] F4 Bottom tab bar
   - Mengganti `BottomNav.tsx` dengan bottom tab bar melayang tunggal di semua lebar layar (`min(calc(100% - 32px), 360px)`, tinggi `52px`, radius `18px`, latar `ink`, tab aktif bidang `terracotta` radius `12px` teks `ink`, tidak aktif `cream` 75%, ikon `18px`, label `11px`, `aria-current="page"`, transisi `150ms`) serta menghapus rail samping desktop di `src/index.css` dan mengatur padding bawah konten `80px + safe-area`.
-- [ ] F5a Ringkas: Dashboard
+- [x] F5a Ringkas: Dashboard
+  - Meringkas `DashboardScreen.tsx` dengan sampul hero `68px`, hitungan geser carousel `clientWidth + 12`, grafik mingguan tinggi `96px`, ubin ringkasan padat (`.stat-number` `24px`), tipografi/jarak token F3, serta diperiksa lewat screenshot 360px dan 1280px.
 - [ ] F5b Ringkas: Buku
 - [ ] F5c Ringkas: Detail Buku
 - [ ] F5d Ringkas: Jurnal

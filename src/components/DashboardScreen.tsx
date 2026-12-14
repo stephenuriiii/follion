@@ -361,23 +361,23 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
 
   if (loading) {
     return (
-      <section aria-busy="true" aria-label="Memuat dashboard" className="space-y-8">
+      <section aria-busy="true" aria-label="Memuat dashboard" className="page-stack">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full skeleton-pulse shrink-0" />
-          <div className="space-y-2 flex-1 max-w-sm">
-            <div className="h-7 w-48 skeleton-pulse" />
-            <div className="h-4 w-64 skeleton-pulse" />
+          <div className="space-y-1.5 flex-1 max-w-sm">
+            <div className="h-6 w-44 skeleton-pulse" />
+            <div className="h-3.5 w-60 skeleton-pulse" />
           </div>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8">
-          <div className="md:col-span-7 space-y-6">
-            <div className="h-52 w-full skeleton-pulse" />
-            <div className="h-12 w-full skeleton-pulse" />
-            <div className="h-48 w-full skeleton-pulse" />
-          </div>
-          <div className="md:col-span-5 space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
+          <div className="md:col-span-7 space-y-5">
             <div className="h-40 w-full skeleton-pulse" />
-            <div className="h-36 w-full skeleton-pulse" />
+            <div className="h-10 w-full skeleton-pulse" />
+            <div className="h-32 w-full skeleton-pulse" />
+          </div>
+          <div className="md:col-span-5 space-y-5">
+            <div className="h-32 w-full skeleton-pulse" />
+            <div className="h-28 w-full skeleton-pulse" />
           </div>
         </div>
       </section>
@@ -385,8 +385,8 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
   }
 
   return (
-    <section ref={rootRef} className="space-y-8 lg:space-y-10">
-      <header data-dash-block className="flex items-start gap-4">
+    <section ref={rootRef} className="page-stack">
+      <header data-dash-block className="flex items-start gap-3">
         <button
           type="button"
           onClick={() => navigate('/profile')}
@@ -397,13 +397,13 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
         </button>
 
         <div className="min-w-0 flex-1">
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ink)] m-0 leading-tight">
+          <h1 className="page-title">
             {greeting}, {profile.name}
           </h1>
-          <p className="text-xs font-semibold text-[var(--ink-70)] m-0 mt-1">
+          <p className="text-xs font-semibold text-[var(--ink-70)] m-0 mt-0.5">
             {formattedToday}
           </p>
-          <p className="text-sm text-[var(--ink)] m-0 mt-2">
+          <p className="text-sm text-[var(--ink)] m-0 mt-1">
             {derived.contextLine}
           </p>
         </div>
@@ -418,49 +418,46 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
           <button
             type="button"
             onClick={() => void loadDashboard(false)}
-            className="btn-secondary text-xs"
+            className="btn-secondary btn-sm"
           >
             Muat Ulang
           </button>
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 items-start">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
         {/* Kolom lebar */}
-        <div className="md:col-span-7 space-y-8 lg:space-y-10 min-w-0">
+        <div className="md:col-span-7 space-y-5 min-w-0">
           <section aria-labelledby="hero-reading-heading" data-dash-block>
-            <h2
-              id="hero-reading-heading"
-              className="font-serif text-lg font-bold text-[var(--ink)] m-0 mb-3"
-            >
+            <h2 id="hero-reading-heading" className="section-title mb-2">
               Sedang dibaca
             </h2>
 
             {derived.readingBooks.length === 0 ? (
               <div
                 data-surface="ink"
-                className="relative bg-[var(--ink)] text-[var(--cream)] rounded-[var(--radius-hero)] p-6 overflow-hidden"
+                className="relative bg-[var(--ink)] text-[var(--cream)] rounded-[var(--radius-md)] p-4 overflow-hidden"
               >
                 <svg
                   aria-hidden="true"
-                  width="18"
-                  height="26"
+                  width="16"
+                  height="22"
                   viewBox="0 0 18 26"
-                  className="absolute top-0 right-5 pointer-events-none"
+                  className="absolute top-0 right-4 pointer-events-none"
                 >
                   <path d="M0 0H18V26L9 20L0 26V0Z" fill="var(--terracotta)" />
                 </svg>
-                <p className="font-serif text-lg font-bold m-0 pr-8">
+                <p className="font-serif text-base font-bold m-0 pr-7">
                   {books.length === 0
                     ? 'Belum ada buku di koleksimu.'
                     : 'Tidak ada buku yang sedang dibaca.'}
                 </p>
-                <p className="text-sm text-[var(--cream-75)] m-0 mt-1.5">
+                <p className="text-xs text-[var(--cream-75)] m-0 mt-1 leading-relaxed">
                   {books.length === 0
                     ? 'Mulai dengan menambahkan buku pertama ke daftar bacaanmu.'
                     : 'Pilih satu buku dari antrean baca untuk mulai mencatat progres.'}
                 </p>
-                <div className="mt-5">
+                <div className="mt-3">
                   <button
                     type="button"
                     onClick={() =>
@@ -468,7 +465,7 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
                         ? setAddBookOpen(true)
                         : navigate('/books?status=want')
                     }
-                    className="min-h-[44px] px-5 rounded-[var(--radius-md)] bg-[var(--cream)] text-[var(--ink)] font-semibold text-sm border-0 cursor-pointer hover:opacity-90"
+                    className="touch-expand min-h-[34px] px-3 rounded-[var(--radius-control)] bg-[var(--cream)] text-[var(--ink)] font-semibold text-xs border-0 cursor-pointer hover:bg-[var(--beige)]"
                   >
                     {books.length === 0 ? 'Tambah buku' : 'Mulai baca'}
                   </button>
@@ -481,7 +478,7 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
                   onScroll={(e) => {
                     const el = e.currentTarget;
                     if (el.clientWidth > 0) {
-                      const step = el.clientWidth + 16;
+                      const step = el.clientWidth + 12;
                       const idx = Math.min(
                         derived.readingBooks.length - 1,
                         Math.round(el.scrollLeft / step)
@@ -489,7 +486,7 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
                       setActiveSlide(idx);
                     }
                   }}
-                  className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar gap-4"
+                  className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar gap-3"
                 >
                   {derived.readingBooks.map((book) => {
                     const bookLogs = derived.logsByBook.get(book.id) ?? [];
@@ -508,14 +505,14 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
                       <article
                         key={book.id}
                         data-surface="ink"
-                        className="relative w-full shrink-0 snap-center bg-[var(--ink)] text-[var(--cream)] rounded-[var(--radius-hero)] p-5 sm:p-6 overflow-hidden"
+                        className="relative w-full shrink-0 snap-center bg-[var(--ink)] text-[var(--cream)] rounded-[var(--radius-md)] p-3.5 sm:p-4 overflow-hidden"
                       >
                         <svg
                           aria-hidden="true"
-                          width="18"
-                          height="26"
+                          width="16"
+                          height="22"
                           viewBox="0 0 18 26"
-                          className="absolute top-0 right-5 pointer-events-none"
+                          className="absolute top-0 right-4 pointer-events-none"
                         >
                           <path
                             d="M0 0H18V26L9 20L0 26V0Z"
@@ -523,48 +520,47 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
                           />
                         </svg>
 
-                        <div className="flex flex-col min-[420px]:flex-row gap-5 items-start">
+                        <div className="flex flex-col min-[380px]:flex-row gap-3 items-start">
                           <button
                             type="button"
                             onClick={() =>
                               navigate(`/book/${encodeURIComponent(book.id)}`)
                             }
-                            className="flex gap-4 items-start text-left bg-transparent border-0 p-0 cursor-pointer flex-1 min-w-0 pr-6"
+                            className="flex gap-3 items-start text-left bg-transparent border-0 p-0 cursor-pointer flex-1 min-w-0 pr-5"
                           >
                             <CoverImage
                               bookId={book.id}
                               title={book.title}
                               size="md"
-                              className="w-20 sm:w-24 aspect-[2/3] shrink-0"
+                              className="w-[68px] aspect-[2/3] shrink-0"
                             />
                             <div className="min-w-0 flex-1">
-                              <h3 className="font-serif text-lg sm:text-xl font-bold text-[var(--cream)] m-0 line-clamp-2 leading-snug">
+                              <h3 className="font-serif text-base font-bold text-[var(--cream)] m-0 line-clamp-2 leading-snug">
                                 {book.title}
                               </h3>
-                              <p className="text-sm text-[var(--cream-75)] m-0 mt-1 truncate">
+                              <p className="text-xs text-[var(--cream-75)] m-0 mt-0.5 truncate">
                                 {book.author || 'Penulis tidak diketahui'}
                               </p>
-                              <div className="mt-3 space-y-1 text-xs text-[var(--cream-75)] tabular-nums">
+                              <div className="mt-2 space-y-0.5 text-xs text-[var(--cream-75)] tabular-nums">
                                 <p className="m-0 font-semibold text-[var(--cream)]">
                                   {book.totalPages
-                                    ? `Halaman ${book.currentPage} dari ${book.totalPages}`
+                                    ? `Hal. ${book.currentPage}/${book.totalPages}`
                                     : 'Mode persentase'}
                                   {remaining !== null
-                                    ? ` (sisa ${remaining} hal.)`
+                                    ? ` (sisa ${remaining})`
                                     : ''}
                                 </p>
                                 {estimate ? (
-                                  <p className="m-0">
-                                    Perkiraan selesai:{' '}
-                                    {formatDateId(estimate.estimatedDate)} (perkiraan)
+                                  <p className="m-0 text-[11px]">
+                                    Selesai ~{formatDateId(estimate.estimatedDate)}
                                   </p>
                                 ) : null}
                               </div>
                             </div>
                           </button>
 
-                          <div className="flex min-[420px]:flex-col items-center justify-between min-[420px]:justify-center gap-4 w-full min-[420px]:w-auto pt-3 min-[420px]:pt-0 border-t min-[420px]:border-t-0 border-[var(--cream-20)] shrink-0">
-                            <div className="relative w-20 h-20 flex items-center justify-center shrink-0">
+                          <div className="flex min-[380px]:flex-col items-center justify-between min-[380px]:justify-center gap-2.5 w-full min-[380px]:w-auto pt-2.5 min-[380px]:pt-0 border-t min-[380px]:border-t-0 border-[var(--cream-20)] shrink-0">
+                            <div className="relative w-14 h-14 flex items-center justify-center shrink-0">
                               <svg
                                 role="img"
                                 aria-label={`Progres membaca ${book.percent} persen`}
@@ -598,7 +594,7 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
                                 data-hero-pct={book.id}
                                 data-count-to={book.percent}
                                 data-count-suffix="%"
-                                className="absolute inset-0 flex items-center justify-center text-lg font-bold text-[var(--cream)] tabular-nums"
+                                className="absolute inset-0 flex items-center justify-center text-sm font-bold text-[var(--cream)] tabular-nums"
                               >
                                 {book.percent}%
                               </span>
@@ -607,7 +603,7 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
                             <button
                               type="button"
                               onClick={() => setLoggingBook(book)}
-                              className="min-h-[44px] px-5 rounded-[var(--radius-md)] bg-[var(--cream)] text-[var(--ink)] font-semibold text-sm border-0 cursor-pointer hover:opacity-90 whitespace-nowrap"
+                              className="touch-expand min-h-[34px] px-3 rounded-[var(--radius-control)] bg-[var(--cream)] text-[var(--ink)] font-semibold text-xs border-0 cursor-pointer hover:bg-[var(--beige)] whitespace-nowrap"
                             >
                               Catat progres
                             </button>
@@ -619,7 +615,7 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
                 </div>
 
                 {derived.readingBooks.length > 1 ? (
-                  <p className="text-xs font-semibold text-[var(--ink-70)] text-center m-0 mt-3 tabular-nums">
+                  <p className="text-xs font-semibold text-[var(--ink-70)] text-center m-0 mt-2 tabular-nums">
                     {activeSlide + 1} dari {derived.readingBooks.length}
                   </p>
                 ) : null}
@@ -631,9 +627,9 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
             <button
               type="button"
               onClick={() => setAddBookOpen(true)}
-              className="btn-secondary min-h-[48px] w-full"
+              className="btn-secondary w-full"
             >
-              <BookPlus size={20} strokeWidth={2} aria-hidden="true" />
+              <BookPlus size={16} strokeWidth={2} aria-hidden="true" />
               <span>Tambah buku</span>
             </button>
             <button
@@ -645,32 +641,29 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
                   ? 'Tambahkan buku terlebih dahulu sebelum menulis catatan'
                   : undefined
               }
-              className="btn-secondary min-h-[48px] w-full"
+              className="btn-secondary w-full"
             >
-              <NotebookPen size={20} strokeWidth={2} aria-hidden="true" />
+              <NotebookPen size={16} strokeWidth={2} aria-hidden="true" />
               <span>Tulis catatan</span>
             </button>
           </div>
 
           <section aria-labelledby="weekly-heading" data-dash-block>
-            <div className="flex items-baseline justify-between gap-2 mb-3">
-              <h2
-                id="weekly-heading"
-                className="font-serif text-lg font-bold text-[var(--ink)] m-0"
-              >
+            <div className="flex items-baseline justify-between gap-2 mb-2">
+              <h2 id="weekly-heading" className="section-title">
                 Minggu ini
               </h2>
               <span
                 data-week-total
                 data-count-to={derived.weekly.totalPages}
                 data-count-suffix=" hal."
-                className="text-sm font-semibold text-[var(--ink-70)] tabular-nums"
+                className="text-xs font-semibold text-[var(--ink-70)] tabular-nums"
               >
                 {derived.weekly.totalPages} hal.
               </span>
             </div>
 
-            <div className="surface-card p-5">
+            <div className="surface-card">
               <div
                 role="img"
                 aria-label={`Grafik membaca minggu ini, total ${derived.weekly.totalPages} halaman: ${derived.weekly.days
@@ -685,19 +678,19 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
                       }`
                   )
                   .join(', ')}`}
-                className="grid grid-cols-7 gap-2 items-end h-36 pt-4"
+                className="grid grid-cols-7 gap-1.5 items-end h-24 pt-1"
               >
                 {derived.weekly.days.map((day) => {
                   const barHeight =
                     day.pages > 0
                       ? Math.max(
-                          14,
+                          10,
                           Math.round(
-                            (day.pages / derived.weekly.maxPages) * 86
+                            (day.pages / derived.weekly.maxPages) * 52
                           )
                         )
                       : day.hasLog
-                        ? 8
+                        ? 6
                         : 2;
 
                   const isActiveDay = day.pages > 0 || day.hasLog;
@@ -705,17 +698,17 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
                   return (
                     <div
                       key={day.date}
-                      className="flex flex-col items-center justify-end h-full gap-2"
+                      className="flex flex-col items-center justify-end h-full gap-1"
                     >
                       <span className="text-[11px] font-semibold text-[var(--ink-70)] tabular-nums leading-none">
                         {day.pages}
                       </span>
 
-                      <div className="w-full flex items-end justify-center h-[88px]">
+                      <div className="w-full flex items-end justify-center h-[52px]">
                         <div
                           data-week-bar={isActiveDay ? 'true' : undefined}
                           style={{ height: `${barHeight}px` }}
-                          className={`w-full max-w-[28px] rounded-t-[4px] ${
+                          className={`w-full max-w-[24px] rounded-t-[4px] ${
                             isActiveDay
                               ? 'bg-[var(--terracotta)]'
                               : 'bg-[var(--beige)]'
@@ -724,7 +717,7 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
                       </div>
 
                       <span
-                        className={`text-xs font-semibold pb-1 leading-none ${
+                        className={`text-[11px] font-semibold pb-0.5 leading-none ${
                           day.isToday
                             ? 'text-[var(--ink)] border-b-2 border-[var(--ink)]'
                             : 'text-[var(--ink-70)]'
@@ -741,30 +734,32 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
         </div>
 
         {/* Kolom sempit */}
-        <div className="md:col-span-5 space-y-8 lg:space-y-10 min-w-0">
+        <div className="md:col-span-5 space-y-5 min-w-0">
           <section aria-labelledby="summary-heading" data-dash-block>
-            <h2
-              id="summary-heading"
-              className="font-serif text-lg font-bold text-[var(--ink)] m-0 mb-3"
-            >
+            <h2 id="summary-heading" className="section-title mb-2">
               Ringkasan
             </h2>
 
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-5">
-              <div className="surface-card p-4 sm:p-5 space-y-3">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-1 gap-3">
+              <div className="surface-card space-y-2">
                 <span className="block text-xs font-semibold text-[var(--ink-70)]">
                   Target tahun ini
                 </span>
 
                 {derived.goalSummary.target !== null ? (
                   <>
-                    <div className="text-2xl font-bold text-[var(--terracotta)] tabular-nums leading-tight">
-                      <span data-count-to={derived.goalSummary.finishedThisYear}>
+                    <div className="flex items-baseline gap-1.5 flex-wrap">
+                      <span
+                        data-count-to={derived.goalSummary.finishedThisYear}
+                        className="stat-number text-[var(--terracotta)]"
+                      >
                         {derived.goalSummary.finishedThisYear}
-                      </span>{' '}
-                      dari {derived.goalSummary.target} buku
+                      </span>
+                      <span className="text-xs font-semibold text-[var(--ink-70)] tabular-nums">
+                        dari {derived.goalSummary.target} buku
+                      </span>
                     </div>
-                    <div className="w-full h-2 rounded-[var(--radius-full)] bg-[var(--beige)] overflow-hidden">
+                    <div className="w-full h-1.5 rounded-[var(--radius-full)] bg-[var(--beige)] overflow-hidden">
                       <div
                         data-goal-bar
                         className="h-full bg-[var(--ink)]"
@@ -779,16 +774,21 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
                   </>
                 ) : (
                   <>
-                    <div className="text-2xl font-bold text-[var(--terracotta)] tabular-nums leading-tight">
-                      <span data-count-to={derived.goalSummary.finishedThisYear}>
+                    <div className="flex items-baseline gap-1.5 flex-wrap">
+                      <span
+                        data-count-to={derived.goalSummary.finishedThisYear}
+                        className="stat-number text-[var(--terracotta)]"
+                      >
                         {derived.goalSummary.finishedThisYear}
-                      </span>{' '}
-                      buku
+                      </span>
+                      <span className="text-xs font-semibold text-[var(--ink-70)]">
+                        buku
+                      </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => navigate('/profile')}
-                      className="min-h-[44px] inline-flex items-center text-xs font-semibold text-[var(--ink)] underline bg-transparent border-0 p-0 cursor-pointer"
+                      className="touch-expand inline-flex items-center text-xs font-semibold text-[var(--ink)] underline bg-transparent border-0 p-0 cursor-pointer"
                     >
                       Atur target
                     </button>
@@ -796,24 +796,27 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
                 )}
               </div>
 
-              <div className="surface-card p-4 sm:p-5 space-y-2">
+              <div className="surface-card space-y-1.5">
                 <span className="block text-xs font-semibold text-[var(--ink-70)]">
                   Streak
                 </span>
-                <div className="text-2xl font-bold text-[var(--terracotta)] tabular-nums leading-tight">
+                <div className="flex items-baseline gap-1.5">
                   <span
                     data-streak-num
                     data-count-to={derived.streak.currentStreak}
+                    className="stat-number text-[var(--terracotta)]"
                   >
                     {derived.streak.currentStreak}
-                  </span>{' '}
-                  hari
+                  </span>
+                  <span className="text-xs font-semibold text-[var(--ink-70)]">
+                    hari
+                  </span>
                 </div>
                 <p className="text-xs font-semibold text-[var(--ink)] m-0">
                   {derived.streakLabel}
                 </p>
                 <p className="text-xs text-[var(--ink-70)] m-0 tabular-nums">
-                  Rekor terpanjang: {derived.streak.longestStreak} hari
+                  Rekor: {derived.streak.longestStreak} hari
                 </p>
               </div>
             </div>
@@ -821,10 +824,7 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
 
           {derived.quoteOfDay ? (
             <section aria-labelledby="quote-day-heading" data-dash-block>
-              <h2
-                id="quote-day-heading"
-                className="font-serif text-lg font-bold text-[var(--ink)] m-0 mb-3"
-              >
+              <h2 id="quote-day-heading" className="section-title mb-2">
                 Kutipan hari ini
               </h2>
               <button
@@ -836,9 +836,9 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
                     )}?tab=notes`
                   )
                 }
-                className="surface-card p-5 text-left w-full cursor-pointer hover:border-[var(--ink-50)] transition-colors space-y-3"
+                className="surface-card text-left w-full cursor-pointer hover:border-[var(--ink-50)] transition-colors space-y-2"
               >
-                <blockquote className="font-serif text-base text-[var(--ink)] m-0 leading-relaxed line-clamp-4 border-l-2 border-[var(--terracotta)] pl-3 italic">
+                <blockquote className="font-serif text-sm text-[var(--ink)] m-0 leading-relaxed line-clamp-4 border-l-2 border-[var(--terracotta)] pl-3 italic">
                   {derived.quoteOfDay.text}
                 </blockquote>
                 <p className="text-xs font-semibold text-[var(--ink-70)] m-0 truncate">
@@ -855,36 +855,33 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
 
       {derived.wantBooks.length > 0 ? (
         <section aria-labelledby="want-queue-heading" data-dash-block>
-          <div className="flex items-center justify-between gap-3 mb-3">
-            <h2
-              id="want-queue-heading"
-              className="font-serif text-lg font-bold text-[var(--ink)] m-0"
-            >
+          <div className="flex items-center justify-between gap-3 mb-2">
+            <h2 id="want-queue-heading" className="section-title">
               Antrean baca
             </h2>
             <button
               type="button"
               onClick={() => navigate('/books?status=want')}
-              className="min-h-[44px] inline-flex items-center px-1 text-sm font-semibold text-[var(--ink)] underline bg-transparent border-0 cursor-pointer"
+              className="touch-expand inline-flex items-center px-1 text-xs font-semibold text-[var(--ink)] underline bg-transparent border-0 cursor-pointer"
             >
               Lihat semua
             </button>
           </div>
 
-          <div className="bleed-row flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar py-2">
+          <div className="bleed-row flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar py-1">
             {derived.wantBooks.map((book) => (
               <button
                 key={book.id}
                 type="button"
                 onClick={() => navigate(`/book/${encodeURIComponent(book.id)}`)}
-                className="w-28 sm:w-32 shrink-0 snap-start text-left bg-transparent border-0 p-0 cursor-pointer rounded-[var(--radius-sm)]"
+                className="w-20 sm:w-24 shrink-0 snap-start text-left bg-transparent border-0 p-0 cursor-pointer rounded-[var(--radius-sm)]"
               >
                 <CoverImage
                   bookId={book.id}
                   title={book.title}
                   className="w-full aspect-[2/3]"
                 />
-                <span className="block font-serif text-xs font-bold text-[var(--ink)] mt-2 line-clamp-2 leading-snug">
+                <span className="block font-serif text-xs font-bold text-[var(--ink)] mt-1.5 line-clamp-2 leading-snug">
                   {book.title}
                 </span>
               </button>
@@ -895,40 +892,37 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
 
       {derived.readBooks.length > 0 ? (
         <section aria-labelledby="recent-read-heading" data-dash-block>
-          <div className="flex items-center justify-between gap-3 mb-3">
-            <h2
-              id="recent-read-heading"
-              className="font-serif text-lg font-bold text-[var(--ink)] m-0"
-            >
+          <div className="flex items-center justify-between gap-3 mb-2">
+            <h2 id="recent-read-heading" className="section-title">
               Terakhir selesai
             </h2>
             <button
               type="button"
               onClick={() => navigate('/books?status=read')}
-              className="min-h-[44px] inline-flex items-center px-1 text-sm font-semibold text-[var(--ink)] underline bg-transparent border-0 cursor-pointer"
+              className="touch-expand inline-flex items-center px-1 text-xs font-semibold text-[var(--ink)] underline bg-transparent border-0 cursor-pointer"
             >
               Lihat semua
             </button>
           </div>
 
-          <div className="bleed-row flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar py-2">
+          <div className="bleed-row flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar py-1">
             {derived.readBooks.map((book) => (
               <button
                 key={book.id}
                 type="button"
                 onClick={() => navigate(`/book/${encodeURIComponent(book.id)}`)}
-                className="w-28 sm:w-32 shrink-0 snap-start text-left bg-transparent border-0 p-0 cursor-pointer rounded-[var(--radius-sm)]"
+                className="w-20 sm:w-24 shrink-0 snap-start text-left bg-transparent border-0 p-0 cursor-pointer rounded-[var(--radius-sm)]"
               >
                 <CoverImage
                   bookId={book.id}
                   title={book.title}
                   className="w-full aspect-[2/3]"
                 />
-                <span className="block font-serif text-xs font-bold text-[var(--ink)] mt-2 line-clamp-2 leading-snug">
+                <span className="block font-serif text-xs font-bold text-[var(--ink)] mt-1.5 line-clamp-2 leading-snug">
                   {book.title}
                 </span>
                 {book.rating ? (
-                  <span className="block text-xs font-semibold text-[var(--ink-70)] mt-1 tabular-nums">
+                  <span className="block text-[11px] font-semibold text-[var(--ink-70)] mt-0.5 tabular-nums">
                     {book.rating} dari 5
                   </span>
                 ) : null}
@@ -940,14 +934,11 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
 
       {derived.recentActivity.length > 0 ? (
         <section aria-labelledby="recent-activity-heading" data-dash-block>
-          <h2
-            id="recent-activity-heading"
-            className="font-serif text-lg font-bold text-[var(--ink)] m-0 mb-3"
-          >
+          <h2 id="recent-activity-heading" className="section-title mb-2">
             Aktivitas terbaru
           </h2>
 
-          <div className="surface-card divide-y divide-[var(--beige)] overflow-hidden">
+          <div className="surface-card p-0 divide-y divide-[var(--beige)] overflow-hidden">
             {derived.recentActivity.map((item) => (
               <button
                 key={item.id}
@@ -959,7 +950,7 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
                       : `/book/${encodeURIComponent(item.bookId)}?tab=notes`
                   )
                 }
-                className="w-full text-left p-4 flex items-start justify-between gap-4 bg-transparent border-0 cursor-pointer hover:bg-[var(--beige)]/40 transition-colors"
+                className="w-full text-left px-3 py-2.5 flex items-start justify-between gap-3 bg-transparent border-0 cursor-pointer hover:bg-[var(--beige)]/40 transition-colors"
               >
                 <div className="min-w-0 flex-1 space-y-0.5">
                   <p className="font-serif text-sm font-bold text-[var(--ink)] m-0 truncate">
@@ -974,7 +965,7 @@ export function DashboardScreen({ profile }: DashboardScreenProps) {
                     </p>
                   ) : null}
                 </div>
-                <span className="text-xs font-semibold text-[var(--ink-70)] shrink-0 whitespace-nowrap">
+                <span className="text-[11px] font-semibold text-[var(--ink-70)] shrink-0 whitespace-nowrap">
                   {item.relativeDate}
                 </span>
               </button>
