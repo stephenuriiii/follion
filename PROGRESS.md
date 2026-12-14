@@ -253,7 +253,7 @@ bookqu/
 
 ## Revisi 4 - Follion
 
-Sedang dikerjakan: F5d Ringkas: Jurnal
+Sedang dikerjakan: F5e Ringkas: Statistik
 
 - [x] F1 Ganti nama ke Follion
   - Mengganti nama aplikasi menjadi Follion di `index.html`, `manifest.json`, `package.json`, `package-lock.json`, `sw.js` (`follion-v1`), `Onboarding.tsx`, `BottomNav.tsx`, `ProfileScreen.tsx` (ekspor `follion-backup-*.json` dan `follion-data-*.xlsx`, sambil tetap menerima cadangan lama `bookqu`), dan `indexedDB.ts` tanpa mengubah `bookqu-db` maupun store.
@@ -269,7 +269,8 @@ Sedang dikerjakan: F5d Ringkas: Jurnal
   - Meringkas `LibraryScreen.tsx`, `StatusBadge.tsx`, dan `CoverImage.tsx` dengan grid `3/4/5` kolom (`360/600/900px`), kartu sampul tanpa kotak ganda, chip `30px`, kontrol token F3, serta diperiksa lewat screenshot 360px dan 1280px.
 - [x] F5c Ringkas: Detail Buku
   - Meringkas `BookDetailScreen.tsx` menggunakan token `.page-stack`, `.page-title`, `.surface-card`, tombol kecil `.btn-sm` (`34px` dengan area sentuh `44px`), dan tata letak riwayat/catatan padat; diperiksa lewat screenshot 360px dan 1280px.
-- [ ] F5d Ringkas: Jurnal
+- [x] F5d Ringkas: Jurnal
+  - Meringkas `JournalScreen.tsx` dengan menghapus kotak pembungkus filter (diganti garis tipis), merapikan jarak `.page-stack`, `.surface-card`, tombol `.btn-sm`, dan chip `30px`; diperiksa lewat screenshot 360px dan 1280px.
 - [ ] F5e Ringkas: Statistik
 - [ ] F5f Ringkas: Profil dan Onboarding
 - [ ] F5g Ringkas: semua modal, dialog, banner

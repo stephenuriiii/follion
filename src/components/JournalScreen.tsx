@@ -171,13 +171,13 @@ export function JournalScreen() {
   }
 
   return (
-    <section ref={containerRef} className="space-y-8 lg:space-y-10">
-      <header className="flex flex-wrap items-center justify-between gap-4">
+    <section ref={containerRef} className="page-stack">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ink)] m-0">
+          <h1 className="page-title">
             Jurnal Membaca
           </h1>
-          <p className="text-sm text-[var(--ink-70)] m-0 mt-1">
+          <p className="text-xs text-[var(--ink-70)] m-0 mt-0.5">
             Catatan, kutipan, dan riwayat bacaan dari seluruh buku.
           </p>
         </div>
@@ -188,13 +188,13 @@ export function JournalScreen() {
           disabled={books.length === 0}
           className="btn-primary"
         >
-          <Plus size={20} strokeWidth={2} aria-hidden="true" />
+          <Plus size={16} strokeWidth={2} aria-hidden="true" />
           <span>Tambah Catatan</span>
         </button>
       </header>
 
-      <div className="surface-card p-4 sm:p-5 space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="space-y-2.5 pb-4 border-b border-[var(--beige)]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <SearchInput
             id="journal-search"
             label="Cari di dalam catatan dan kutipan"
@@ -223,8 +223,8 @@ export function JournalScreen() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2 py-1">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-1.5 py-1">
             {(
               [
                 { key: 'all', label: 'Semua' },
@@ -244,7 +244,7 @@ export function JournalScreen() {
             ))}
           </div>
 
-          <label className="min-h-[44px] inline-flex items-center gap-3 text-sm font-medium text-[var(--ink)] cursor-pointer select-none">
+          <label className="touch-expand inline-flex items-center gap-2 text-xs font-medium text-[var(--ink)] cursor-pointer select-none py-1">
             <input
               type="checkbox"
               checked={includeProgress}
@@ -267,7 +267,7 @@ export function JournalScreen() {
           Memuat jurnal...
         </p>
       ) : books.length === 0 ? (
-        <div className="surface-card p-6 text-center space-y-4">
+        <div className="surface-card text-center space-y-3 py-5">
           <p className="text-sm text-[var(--ink-70)] m-0">
             Tambahkan buku terlebih dahulu di menu Buku untuk mulai menulis jurnal.
           </p>
@@ -280,20 +280,20 @@ export function JournalScreen() {
           </button>
         </div>
       ) : groupedTimeline.length === 0 ? (
-        <div className="surface-card p-6 text-center">
+        <div className="surface-card text-center py-5">
           <p className="text-sm text-[var(--ink-70)] m-0">
             Belum ada entri jurnal yang cocok dengan filter saat ini.
           </p>
         </div>
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-5">
           {groupedTimeline.map((group) => (
-            <div key={group.date} className="space-y-3">
-              <h2 className="text-sm font-bold text-[var(--ink-70)] m-0">
+            <div key={group.date}>
+              <h2 className="text-xs font-bold text-[var(--ink-70)] m-0 mb-2">
                 {formatDateId(group.date, 'long')}
               </h2>
 
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {group.items.map((item) => {
                   const book = bookMap.get(item.bookId);
                   const bookTitle = book?.title ?? 'Buku tidak ditemukan';
@@ -303,7 +303,7 @@ export function JournalScreen() {
                     return (
                       <article
                         key={item.id}
-                        className="surface-card p-4 sm:p-5 flex items-start gap-4"
+                        className="surface-card flex items-start gap-3"
                       >
                         <button
                           type="button"
@@ -317,11 +317,11 @@ export function JournalScreen() {
                             bookId={item.bookId}
                             title={bookTitle}
                             size="sm"
-                            className="w-10 h-14"
+                            className="w-9 aspect-[2/3]"
                           />
                         </button>
 
-                        <div className="min-w-0 flex-1 space-y-2">
+                        <div className="min-w-0 flex-1 space-y-1.5">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <button
                               type="button"
@@ -333,9 +333,9 @@ export function JournalScreen() {
                               {bookTitle}
                             </button>
 
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-1.5">
                               <span
-                                className={`text-xs font-semibold px-2.5 py-0.5 rounded-[var(--radius-sm)] text-[var(--ink)] ${
+                                className={`text-[11px] font-semibold px-2 py-0.5 rounded-[var(--radius-sm)] text-[var(--ink)] ${
                                   note.type === 'quote'
                                     ? 'bg-[var(--terracotta)]'
                                     : 'bg-[var(--beige)]'
@@ -350,7 +350,7 @@ export function JournalScreen() {
                               ) : null}
                               {note.favorite ? (
                                 <Star
-                                  size={16}
+                                  size={14}
                                   strokeWidth={2}
                                   fill="currentColor"
                                   aria-label="Favorit"
@@ -371,20 +371,20 @@ export function JournalScreen() {
                           </p>
 
                           {note.type === 'quote' ? (
-                            <div className="pt-1">
+                            <div className="pt-0.5">
                               <button
                                 type="button"
                                 onClick={() => void handleCopyQuote(note)}
-                                className="touch-target inline-flex items-center gap-2 px-3 rounded-[var(--radius-md)] bg-[var(--beige)] hover:bg-[var(--beige-pressed)] border-0 text-xs font-semibold text-[var(--ink)] cursor-pointer"
+                                className="btn-secondary btn-sm"
                               >
                                 {copiedId === note.id ? (
                                   <>
-                                    <Check size={16} strokeWidth={2} aria-hidden="true" />
+                                    <Check size={14} strokeWidth={2} aria-hidden="true" />
                                     <span>Tersalin</span>
                                   </>
                                 ) : (
                                   <>
-                                    <Copy size={16} strokeWidth={2} aria-hidden="true" />
+                                    <Copy size={14} strokeWidth={2} aria-hidden="true" />
                                     <span>Salin Kutipan</span>
                                   </>
                                 )}
@@ -400,7 +400,7 @@ export function JournalScreen() {
                   return (
                     <article
                       key={item.id}
-                      className="rounded-[var(--radius-lg)] border border-[var(--beige)] bg-[var(--beige)]/45 p-4 sm:p-5 flex items-start gap-4"
+                      className="rounded-[var(--radius-md)] border border-[var(--beige)] bg-[var(--beige)]/45 p-3 flex items-start gap-3"
                     >
                       <button
                         type="button"
@@ -414,11 +414,11 @@ export function JournalScreen() {
                           bookId={item.bookId}
                           title={bookTitle}
                           size="sm"
-                          className="w-10 h-14"
+                          className="w-9 aspect-[2/3]"
                         />
                       </button>
 
-                      <div className="min-w-0 flex-1 space-y-2">
+                      <div className="min-w-0 flex-1 space-y-1.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <button
                             type="button"
@@ -430,12 +430,12 @@ export function JournalScreen() {
                             {bookTitle}
                           </button>
 
-                          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-[var(--radius-sm)] bg-[var(--ink)] text-[var(--cream)]">
+                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-[var(--radius-sm)] bg-[var(--ink)] text-[var(--cream)]">
                             Progres
                           </span>
                         </div>
 
-                        <p className="text-sm font-semibold text-[var(--ink)] m-0 tabular-nums">
+                        <p className="text-xs font-semibold text-[var(--ink)] m-0 tabular-nums">
                           {log.page !== null
                             ? `Mencapai halaman ${log.page} (${log.percent}%)`
                             : `Mencapai ${log.percent}%`}
@@ -443,7 +443,7 @@ export function JournalScreen() {
                         </p>
 
                         {log.note ? (
-                          <p className="text-sm text-[var(--ink-70)] m-0">
+                          <p className="text-xs text-[var(--ink-70)] m-0">
                             {log.note}
                           </p>
                         ) : null}
